@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Онлайн-Школа зі Зірочками</title>
+
+    <style>
+        /* Базові стилі сторінки */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #74b9ff, #a29bfe);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        .welcome-screen, .card {
+            background: white;
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+            box-sizing: border-box;
+        }
+        h1, h2 { color: #2d3436; }
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 15px 0;
+            border: 1px solid #dfe6e9;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+            text-align: left;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #0984e3;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+        button:hover { background: #74b9ff; }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+        
+        /* Аватар та VIP-атрибути */
+        .avatar-container {
+            display: inline-block;
+            position: relative;
+            margin: 0 auto 10px auto;
+        }
+        .avatar-box {
+            width: 90px;
+            height: 90px;
+            background: #dfe6e9;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+            border: 4px solid transparent;
+            overflow: hidden;
+        }
+        .avatar-box img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .vip-crown {
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 28px;
+            display: none;
+            z-index: 5;
+        }
+        .vip-label {
+            position: absolute;
+            bottom: -16px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(45deg, #f39c12, #f1c40f);
+            color: #fff;
+            font-size: 9px;
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 10px;
+            white-space: nowrap;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 5;
+        }
+
+        /* Картки елементів, домашка та чат */
+        .item-card, .homework-item {
+            background: #f8f9fa;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 8px;
+            text-align: left;
+            border-left: 4px solid #0984e3;
+        }
+        .chat-box {
+            background: #fff;
+            border: 1px solid #dfe6e9;
+            border-radius: 6px;
+            padding: 10px;
+            height: 150px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        /* Меню навігації учня */
+        .menu-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #dfe6e9;
+            color: #2d3436;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 6px;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 0;
+        }
+        .menu-dropdown {
+            position: absolute;
+            top: 60px;
+            right: 15px;
+            background: white;
+            border: 1px solid #dfe6e9;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            display: none;
+            flex-direction: column;
+            width: 175px;
+            z-index: 10;
+            overflow: hidden;
+        }
+        .menu-dropdown button {
+            background: white;
+            color: #2d3436;
+            border: none;
+            padding: 10px 15px;
+            text-align: left;
+            width: 100%;
+            margin-top: 0;
+            border-radius: 0;
+            font-weight: normal;
+            font-size: 14px;
+        }
+        .menu-dropdown button:hover { background: #f1f2f6; }
+        .hidden { display: none !important; }
+
+        /* Блок підтвердження видалення домашки */
+        .delete-box {
+            background: #fff5f5;
+            border: 1px solid #ff7675;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 10px;
+            text-align: left;
+        }
+
+        /* Секретна крапка пасхалки */
+        .secret-dot {
+            position: absolute;
+            bottom: 8px;
+            left: 10px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(45, 52, 54, 0.12);
+            cursor: default;
+        }
+
+        /* Кастомне спливаюче сповіщення та модальне підтвердження (замість alert/confirm) */
+        .custom-toast {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2d3436;
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+            z-index: 1000;
+            max-width: 90%;
+            text-align: center;
+        }
+        .confirm-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 1100;
+        }
+        .confirm-modal {
+            background: white;
+            border-radius: 12px;
+            padding: 22px;
+            width: 100%;
+            max-width: 360px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        /* Рамки аватара */
+        .border-fire { border: 4px solid #ff4757 !important; box-shadow: 0 0 12px #ff4757; }
+        .border-neon { border: 4px solid #2ed573 !important; box-shadow: 0 0 15px #2ed573, inset 0 0 10px #2ed573; }
+        .border-space { border: 4px solid transparent !important; background: linear-gradient(white, white) padding-box, linear-gradient(45deg, #ff007f, #7928ca, #00dfd8) border-box !important; box-shadow: 0 0 15px #7928ca; }
+        .border-lightning { border: 4px solid #f1c40f !important; box-shadow: 0 0 12px #f1c40f; }
+        .border-ice { border: 4px solid #00d2d3 !important; box-shadow: 0 0 12px #00d2d3; }
+        .border-diamond { border: 4px solid #ffffff !important; box-shadow: 0 0 15px #74b9ff, inset 0 0 10px #ffffff; }
+        .border-vip { border: 4px solid #f1c40f !important; box-shadow: 0 0 20px #f39c12, inset 0 0 10px #f1c40f; }
+    </style>
+</head>
+<body>
+
+    <!-- Екран входу / реєстрації -->
+    <div id="welcomeScreen" class="welcome-screen">
+        <h1>👋 Онлайн-Школа</h1>
+        <p>Введіть дані для входу:</p>
+        <input type="email" id="userEmailInput" placeholder="Ваша пошта" oninput="checkEmailOnInput()">
+        <input type="text" id="userNameInput" placeholder="Ваше ім'я">
+        <input type="password" id="userPassInput" placeholder="Пароль учня">
+        <button id="studentLoginBtn" onclick="loginOrRegisterStudent()" style="background: #00b894;">Увійти / Зареєструватися</button>
+        <hr style="margin: 20px 0; border: 0; border-top: 1px solid #dfe6e9;">
+        <input type="password" id="loginPass" placeholder="Пароль вчителя">
+        <button onclick="loginAsTeacher()" style="background: #2d3436;">Увійти як вчитель</button>
+        <span class="secret-dot" onclick="triggerEasterEgg()"></span>
+    </div>
+
+    <!-- Кабінет учня -->
+    <div id="studentContainer" class="card hidden">
+        <button class="menu-btn" onclick="toggleMenu()">☰</button>
+        <div id="menuDropdown" class="menu-dropdown">
+            <button onclick="switchTab('profile')">Профіль 👫</button>
+            <button onclick="switchTab('leaderboard')">Рейтинг 🏆</button>
+            <button onclick="switchTab('homework')">Домашка & Чат 📝</button>
+        </div>
+
+        <!-- Вкладка Профіль -->
+        <div id="tabProfile">
+            <div class="avatar-container">
+                <div id="vipCrown" class="vip-crown">👑</div>
+                <div id="studentAvatar" class="avatar-box">👤</div>
+                <div id="vipLabel" class="vip-label">Ти самий найкращий</div>
+            </div>
+            <h2 id="studentGreeting">Привіт, учню!</h2>
+            <p id="starsCounterLine" onclick="handleSecretStarsTap()" style="user-select: none;">⭐ Зірочок: <span id="studentStars">0</span></p>
+            <div class="item-card">
+                <b>🖼️ Змінити фото профілю:</b><br>
+                <input type="file" id="uploadAvatar" accept="image/*" onchange="handleImageUpload(event)" style="margin-top: 8px;">
+            </div>
+            <h3>🛍️ Магазин рамок</h3>
+            <div class="item-card">
+                <b>👑 VIP-рамка</b> - 1000 зірочок <br>
+                <button onclick="previewBorder('vip')" style="background: #f39c12; margin-bottom: 5px;">👀 Подивитися</button>
+                <button onclick="buyBorder('vip', 1000)" style="background: #e67e22; margin-top: 0;">Купити</button>
+            </div>
+            <div class="item-card">
+                <b>🔥 Вогняна рамка</b> - 100 зірочок <br>
+                <button onclick="previewBorder('fire')" style="background: #ff4757; margin-bottom: 5px;">👀 Подивитися</button>
+                <button onclick="buyBorder('fire', 100)" style="background: #ff6b81; margin-top: 0;">Купити</button>
+            </div>
+            <div class="item-card">
+                <b>💚 Неонова рамка</b> - 300 зірочок <br>
+                <button onclick="previewBorder('neon')" style="background: #2ed573; margin-bottom: 5px;">👀 Подивитися</button>
+                <button onclick="buyBorder('neon', 300)" style="background: #26af5f; margin-top: 0;">Купити</button>
+            </div>
+            <div class="item-card">
+                <b>🌌 Космічна рамка</b> - 500 зірочок <br>
+                <button onclick="previewBorder('space')" style="background: #7928ca; margin-bottom: 5px;">👀 Подивитися</button>
+                <button onclick="buyBorder('space', 500)" style="background: #5f27cd; margin-top: 0;">Купити</button>
+            </div>
+            <div class="item-card">
+                <b>⚡ Блискавка</b> - 150 зірочок <br>
+                <button onclick="previewBorder('lightning')" style="background: #f1c40f; color: black; margin-bottom: 5px;">👀 Подивитися</button>
+                <button onclick="buyBorder('lightning', 150)" style="background: #f39c12; margin-top: 0;">Купити</button>
+            </div>
+            <div class="item-card">
+                <b>🧊 Крижана</b> - 200 зірочок <br>
+                <button onclick="previewBorder('ice')" style="background: #00d2d3; margin-bottom: 5px;">👀 Подивитися</button>
+                <button onclick="buyBorder('ice', 200)" style="background: #01a3a4; margin-top: 0;">Купити</button>
+            </div>
+            <div class="item-card">
+                <b>💎 Діамантова</b> - 400 зірочок <br>
+                <button onclick="previewBorder('diamond')" style="background: #74b9ff; margin-bottom: 5px;">👀 Подивитися</button>
+                <button onclick="buyBorder('diamond', 400)" style="background: #0984e3; margin-top: 0;">Купити</button>
+            </div>
+            <div class="item-card">
+                <button onclick="applySavedBorder()" style="background: #636e72;">Повернути свою рамку</button>
+            </div>
+        </div>
+
+        <!-- Вкладка Рейтинг -->
+        <div id="tabLeaderboard" class="hidden">
+            <h2>🏆 Рейтинг учнів</h2>
+            <div id="leaderboardList" style="text-align: left;"></div>
+        </div>
+
+        <!-- Вкладка Домашка та спільний чат -->
+        <div id="tabHomework" class="hidden">
+            <h2>📝 Домашнє завдання</h2>
+            <div id="studentTaskView" class="homework-item">Поки немає завдань.</div>
+            <button onclick="submitDone()" style="background: #00b894; margin-top: 10px;">✅ Позначити як виконано</button>
+            
+            <h3 style="margin-top: 20px;">💬 Чат між учнями</h3>
+            <div id="studentChatBox" class="chat-box"></div>
+            <input type="text" id="studentChatInput" placeholder="Написати в чат учнів..." onkeydown="if(event.key==='Enter') sendStudentMessage()">
+            <button onclick="sendStudentMessage()">Надіслати повідомлення</button>
+            <button onclick="refreshChat()" style="background: #636e72; font-size: 13px; padding: 8px;">🔄 Оновити чат</button>
+        </div>
+
+        <button onclick="logout()" style="background: #d63031; margin-top: 20px;">Вийти</button>
+        <span class="secret-dot" onclick="triggerEasterEgg()"></span>
+    </div>
+
+    <!-- Кабінет вчителя -->
+    <div id="teacherCard" class="card hidden">
+        <h2>📚 Кабінет Вчителя</h2>
+        <h3>📝 Створити завдання</h3>
+        <textarea id="teacherTaskInput" placeholder="Введи завдання для учнів..."></textarea>
+        <button onclick="postTeacherTask()">Опублікувати завдання</button>
+
+        <div class="homework-item" style="margin-top: 15px;">
+            <b>Поточне завдання:</b>
+            <div id="teacherCurrentTaskView" style="margin-top: 5px;">Поки немає завдань від вчителя.</div>
+            <button onclick="toggleDeleteTaskAuth()" style="background: #d63031; margin-top: 10px;">🗑️ Видалити домашку</button>
+
+            <div id="deleteTaskAuthBox" class="delete-box hidden">
+                <b>Вхід для видалення домашки</b>
+                <p style="margin: 6px 0 8px 0; font-size: 13px;">Введіть пароль вчителя для підтвердження:</p>
+                <input type="password" id="deleteTaskPassInput" placeholder="Пароль вчителя" style="margin-bottom: 8px;">
+                <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 8px; cursor: pointer;">
+                    <input type="checkbox" id="clearSubmissionsCheckbox" style="width: auto; margin: 0;">
+                    Також очистити здані роботи
+                </label>
+                <button onclick="confirmDeleteHomework()" style="background: #c0392b;">Підтвердити видалення</button>
+                <button onclick="toggleDeleteTaskAuth(false)" style="background: #636e72;">Скасувати</button>
+            </div>
+        </div>
+        
+        <h3 style="margin-top: 20px;">📥 Здані роботи</h3>
+        <div id="teacherSubmissions"></div>
+
+        <h3 style="margin-top: 20px;">👥 Управління акаунтами учнів</h3>
+        <div id="teacherAccountsList"></div>
+
+        <h3 style="margin-top: 20px;">💬 Чат учнів</h3>
+        <div id="teacherGeneralChatBox" class="chat-box"></div>
+        <input type="text" id="teacherChatInput" placeholder="Написати в чат учнів..." onkeydown="if(event.key==='Enter') sendTeacherChatMessage()">
+        <button onclick="sendTeacherChatMessage()">Надіслати в чат</button>
+        <button onclick="clearGeneralChat()" style="background: #636e72; font-size: 13px; padding: 8px;">🧹 Очистити чат</button>
+
+        <button onclick="logout()" style="background: #d63031; margin-top: 20px;">Вийти</button>
+        <span class="secret-dot" onclick="triggerEasterEgg()"></span>
+    </div>
+
+    <!-- Сповіщення та діалог підтвердження -->
+    <div id="customToast" class="custom-toast hidden"></div>
+    <div id="confirmOverlay" class="confirm-overlay hidden">
+        <div class="confirm-modal">
+            <p id="confirmMessage" style="margin-top: 0; font-weight: 600; color: #2d3436;"></p>
+            <button id="confirmYesBtn" style="background: #d63031;">Підтвердити</button>
+            <button id="confirmNoBtn" style="background: #636e72;">Скасувати</button>
+        </div>
+    </div>
+
+<script>
+    // Посилання на Firebase Realtime Database
+    const DB_URL = "https://online-school-stars-default-rtdb.europe-west1.firebasedatabase.app/school.json";
+    const DEFAULT_TASK_TEXT = "Поки немає завдань від вчителя.";
+    let teacherPassword = "teacher83746nik1209736soloffdggk";
+    let currentUser = "";
+    let toastTimer = null;
+
+    // Початковий стан бази даних (без тестових акаунтів)
+    let db = {
+        currentTask: DEFAULT_TASK_TEXT,
+        students: {},
+        submissions: [],
+        generalChat: []
+    };
+
+    // Показ повідомлення замість стандартного alert()
+    function showMessage(text) {
+        const toast = document.getElementById('customToast');
+        if (!toast) return;
+        toast.innerText = text;
+        toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+            toast.classList.add('hidden');
+        }, 3200);
+    }
+
+    // Діалог підтвердження дії замість стандартного confirm()
+    function showConfirm(text) {
+        return new Promise((resolve) => {
+            const overlay = document.getElementById('confirmOverlay');
+            const msg = document.getElementById('confirmMessage');
+            const yesBtn = document.getElementById('confirmYesBtn');
+            const noBtn = document.getElementById('confirmNoBtn');
+
+            msg.innerText = text;
+            overlay.classList.remove('hidden');
+
+            const cleanup = (result) => {
+                overlay.classList.add('hidden');
+                yesBtn.onclick = null;
+                noBtn.onclick = null;
+                resolve(result);
+            };
+
+            yesBtn.onclick = () => cleanup(true);
+            noBtn.onclick = () => cleanup(false);
+        });
+    }
+
+    // Завантаження даних з Firebase Realtime Database
+    async function loadFromCloud() {
+        try {
+            let res = await fetch(DB_URL);
+            let data = await res.json();
+            if (data && typeof data === 'object') {
+                db = {
+                    currentTask: data.currentTask || DEFAULT_TASK_TEXT,
+                    students: data.students || {},
+                    submissions: Array.isArray(data.submissions) ? data.submissions : [],
+                    generalChat: Array.isArray(data.generalChat) ? data.generalChat : []
+                };
+            }
+        } catch (error) {
+            console.error("Помилка завантаження з Firebase:", error);
+        }
+    }
+
+    // Збереження даних у Firebase Realtime Database
+    async function saveToCloud() {
+        try {
+            await fetch(DB_URL, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(db)
+            });
+        } catch (error) {
+            console.error("Помилка збереження в Firebase:", error);
+        }
+    }
+
+    // Автопідстановка імені учня за поштою
+    async function checkEmailOnInput() {
+        await loadFromCloud();
+        let emailInput = document.getElementById('userEmailInput').value.trim();
+        let nameInput = document.getElementById('userNameInput');
+        let foundUser = Object.keys(db.students || {}).find(name => db.students[name].email === emailInput);
+        if (foundUser) nameInput.value = foundUser;
+    }
+
+    // Вхід або реєстрація учня
+    async function loginOrRegisterStudent() {
+        let email = document.getElementById('userEmailInput').value.trim();
+        let name = document.getElementById('userNameInput').value.trim();
+        let password = document.getElementById('userPassInput').value.trim();
+
+        if (!email || !name || !password) {
+            showMessage("Заповніть пошту, ім'я та пароль!");
+            return;
+        }
+
+        let btn = document.getElementById('studentLoginBtn');
+        btn.disabled = true;
+        btn.innerText = "Завантаження...";
+
+        await loadFromCloud();
+
+        if (!db.students) db.students = {};
+
+        if (db.students[name]) {
+            if (db.students[name].password !== password) {
+                showMessage("Невірний пароль учня!");
+                btn.disabled = false;
+                btn.innerText = "Увійти / Зареєструватися";
+                return;
+            }
+        } else {
+            db.students[name] = {
+                stars: 0,
+                border: 'none',
+                email: email,
+                password: password,
+                avatar: '',
+                secretStarUsed: false
+            };
+            await saveToCloud();
+        }
+        
+        btn.disabled = false;
+        btn.innerText = "Увійти / Зареєструватися";
+        currentUser = name;
+        secretTapCount = 0;
+        startStudentSession();
+    }
+
+    // Відкриття інтерфейсу учня
+    function startStudentSession() {
+        document.getElementById('welcomeScreen').classList.add('hidden');
+        document.getElementById('studentContainer').classList.remove('hidden');
+        updateStudentUI();
+        switchTab('profile');
+    }
+
+    // Вхід вчителя
+    async function loginAsTeacher() {
+        let pass = document.getElementById('loginPass').value.trim();
+        if (pass === teacherPassword && pass !== "") {
+            await loadFromCloud();
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('teacherCard').classList.remove('hidden');
+            toggleDeleteTaskAuth(false);
+            renderTeacherPanel();
+        } else {
+            showMessage("Невірний пароль вчителя!");
+        }
+    }
+
+    // Вихід з акаунту
+    function logout() {
+        currentUser = "";
+        secretTapCount = 0;
+        toggleDeleteTaskAuth(false);
+        document.getElementById('studentContainer').classList.add('hidden');
+        document.getElementById('teacherCard').classList.add('hidden');
+        document.getElementById('welcomeScreen').classList.remove('hidden');
+        document.getElementById('userEmailInput').value = "";
+        document.getElementById('userNameInput').value = "";
+        document.getElementById('userPassInput').value = "";
+        document.getElementById('loginPass').value = "";
+    }
+
+    // Відкриття/закриття випадаючого меню учня
+    function toggleMenu() {
+        let menu = document.getElementById('menuDropdown');
+        menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex';
+    }
+
+    // Перемикання вкладок у кабінеті учня
+    async function switchTab(tabName) {
+        await loadFromCloud();
+        document.getElementById('tabProfile').classList.add('hidden');
+        document.getElementById('tabLeaderboard').classList.add('hidden');
+        document.getElementById('tabHomework').classList.add('hidden');
+
+        if (tabName === 'profile') {
+            document.getElementById('tabProfile').classList.remove('hidden');
+            updateStudentUI();
+        }
+        if (tabName === 'leaderboard') {
+            document.getElementById('tabLeaderboard').classList.remove('hidden');
+            renderLeaderboard();
+        }
+        if (tabName === 'homework') {
+            document.getElementById('tabHomework').classList.remove('hidden');
+            renderStudentChat();
+            updateStudentUI();
+        }
+        document.getElementById('menuDropdown').style.display = 'none';
+    }
+
+    // Публікація домашнього завдання вчителем
+    async function postTeacherTask() {
+        let text = document.getElementById('teacherTaskInput').value.trim();
+        if (text) {
+            await loadFromCloud();
+            db.currentTask = text;
+            db.submissions = []; 
+            await saveToCloud();
+            showMessage("Завдання опубліковано для всього класу!");
+            document.getElementById('teacherTaskInput').value = "";
+            renderTeacherPanel();
+        }
+    }
+
+    // Показ/приховування форми входу для видалення домашки
+    function toggleDeleteTaskAuth(forceState) {
+        const box = document.getElementById('deleteTaskAuthBox');
+        const passInput = document.getElementById('deleteTaskPassInput');
+        const open = typeof forceState === 'boolean' ? forceState : box.classList.contains('hidden');
+
+        if (open) {
+            box.classList.remove('hidden');
+            passInput.value = "";
+            passInput.focus();
+        } else {
+            box.classList.add('hidden');
+            passInput.value = "";
+        }
+    }
+
+    // Підтвердження та видалення домашки за паролем
+    async function confirmDeleteHomework() {
+        const enteredPass = document.getElementById('deleteTaskPassInput').value.trim();
+        const clearSubs = document.getElementById('clearSubmissionsCheckbox').checked;
+
+        if (enteredPass !== teacherPassword) {
+            showMessage("Невірний пароль! Видалення домашки скасовано.");
+            return;
+        }
+
+        await loadFromCloud();
+        db.currentTask = DEFAULT_TASK_TEXT;
+        if (clearSubs) {
+            db.submissions = [];
+        }
+        await saveToCloud();
+
+        toggleDeleteTaskAuth(false);
+        document.getElementById('clearSubmissionsCheckbox').checked = false;
+        renderTeacherPanel();
+        showMessage("Домашнє завдання видалено!");
+    }
+
+    // Здача виконаного завдання учнем
+    async function submitDone() {
+        await loadFromCloud();
+        if (db.currentTask === DEFAULT_TASK_TEXT) {
+            showMessage("Зараз немає активного домашнього завдання!");
+            return;
+        }
+        if (!db.submissions.some(sub => sub.student === currentUser)) {
+            db.submissions.push({ student: currentUser, task: db.currentTask });
+            await saveToCloud();
+            showMessage("Роботу надіслано вчителю!");
+        } else {
+            showMessage("Ви вже надіслали роботу!");
+        }
+    }
+
+    // Надсилання повідомлення у спільний чат учнів
+    async function sendStudentMessage() {
+        let text = document.getElementById('studentChatInput').value.trim();
+        if (!text) return;
+        await loadFromCloud();
+        if (!Array.isArray(db.generalChat)) db.generalChat = [];
+        db.generalChat.push({ sender: currentUser, text: text });
+        await saveToCloud();
+        document.getElementById('studentChatInput').value = "";
+        renderStudentChat();
+    }
+
+    // Оновлення спільного чату
+    async function refreshChat() {
+        await loadFromCloud();
+        renderStudentChat();
+    }
+
+    // Відображення повідомлень спільного чату
+    function renderStudentChat() {
+        let chatBox = document.getElementById('studentChatBox');
+        let messages = db.generalChat || [];
+        chatBox.innerHTML = messages.map(m => `<b>${escapeHtml(m.sender)}:</b> ${escapeHtml(m.text)}`).join('<br>') || "Повідомлень поки немає. Напишіть першим!";
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // Оновлення інтерфейсу учня
+    function updateStudentUI() {
+        if (!currentUser || !db.students || !db.students[currentUser]) return;
+        document.getElementById('studentGreeting').innerText = `Привіт, ${currentUser}!`;
+        document.getElementById('studentStars').innerText = db.students[currentUser].stars || 0;
+        document.getElementById('studentTaskView').innerText = db.currentTask || DEFAULT_TASK_TEXT;
+        
+        let av = document.getElementById('studentAvatar');
+        let avatarData = db.students[currentUser].avatar;
+        av.innerHTML = avatarData ? `<img src="${avatarData}" alt="Avatar" onerror="this.remove(); this.parentElement.textContent='👤';">` : `👤`;
+
+        applyBorderClass(db.students[currentUser].border || 'none');
+        renderStudentChat();
+    }
+
+    // Застосування вибраної рамки до аватара
+    function applyBorderClass(borderType) {
+        let av = document.getElementById('studentAvatar');
+        let crown = document.getElementById('vipCrown');
+        let label = document.getElementById('vipLabel');
+        
+        av.className = "avatar-box"; 
+        crown.style.display = 'none';
+        label.style.display = 'none';
+        
+        if (borderType === 'fire') av.classList.add('border-fire');
+        else if (borderType === 'neon') av.classList.add('border-neon');
+        else if (borderType === 'space') av.classList.add('border-space');
+        else if (borderType === 'lightning') av.classList.add('border-lightning');
+        else if (borderType === 'ice') av.classList.add('border-ice');
+        else if (borderType === 'diamond') av.classList.add('border-diamond');
+        else if (borderType === 'vip') {
+            av.classList.add('border-vip');
+            crown.style.display = 'block';
+            label.style.display = 'block';
+        }
+    }
+
+    // Попередній перегляд рамки
+    function previewBorder(borderType) {
+        applyBorderClass(borderType);
+    }
+
+    // Повернення купленої рамки
+    function applySavedBorder() {
+        if (!currentUser || !db.students[currentUser]) return;
+        applyBorderClass(db.students[currentUser].border || 'none');
+    }
+
+    // Купівля рамки за зірочки
+    async function buyBorder(borderType, price) {
+        if (!currentUser || !db.students[currentUser]) return;
+        await loadFromCloud();
+        const student = db.students[currentUser];
+
+        if (student.border === borderType) {
+            showMessage("Ця рамка вже встановлена!");
+            return;
+        }
+        if ((student.stars || 0) < price) {
+            showMessage("Недостатньо зірочок!");
+            return;
+        }
+
+        student.stars -= price;
+        student.border = borderType;
+        await saveToCloud();
+        updateStudentUI();
+        showMessage("Рамку куплено та встановлено!");
+    }
+
+    // Завантаження власного фото профілю
+    function handleImageUpload(event) {
+        const file = event.target.files[0];
+        if (!file || !currentUser || !db.students[currentUser]) return;
+
+        const reader = new FileReader();
+        reader.onload = async function(e) {
+            await loadFromCloud();
+            db.students[currentUser].avatar = e.target.result;
+            await saveToCloud();
+            updateStudentUI();
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // Побудова рейтингу учнів
+    function renderLeaderboard() {
+        const list = document.getElementById('leaderboardList');
+        const entries = Object.entries(db.students || {})
+            .map(([name, info]) => ({ name, stars: info.stars || 0 }))
+            .sort((a, b) => b.stars - a.stars);
+
+        if (entries.length === 0) {
+            list.innerHTML = "<p>Поки немає зареєстрованих учнів.</p>";
+            return;
+        }
+
+        list.innerHTML = entries.map((item, idx) =>
+            `<div class="item-card"><b>#${idx + 1} ${escapeHtml(item.name)}</b> — ⭐ ${item.stars} зірочок</div>`
+        ).join('');
+    }
+
+    // Побудова кабінету вчителя
+    function renderTeacherPanel() {
+        document.getElementById('teacherCurrentTaskView').innerText = db.currentTask || DEFAULT_TASK_TEXT;
+
+        const subsContainer = document.getElementById('teacherSubmissions');
+        const subs = db.submissions || [];
+        if (subs.length === 0) {
+            subsContainer.innerHTML = `<div class="item-card">Поки немає зданих робіт.</div>`;
+        } else {
+            subsContainer.innerHTML = subs.map((s, idx) => `
+                <div class="item-card">
+                    <b>✅ ${escapeHtml(s.student)}</b> здав(ла) завдання: <i>${escapeHtml(s.task)}</i><br>
+                    <button onclick="giveStar('${escapeJs(s.student)}', ${idx})" style="background: #00b894; margin-top: 8px;">⭐ Нарахувати +10 зірочок</button>
+                </div>
+            `).join('');
+        }
+
+        const accountsContainer = document.getElementById('teacherAccountsList');
+        const studentNames = Object.keys(db.students || {});
+        if (studentNames.length === 0) {
+            accountsContainer.innerHTML = `<div class="item-card">Зареєстрованих учнів поки немає.</div>`;
+        } else {
+            accountsContainer.innerHTML = studentNames.map((name, idx) => {
+                const st = db.students[name];
+                return `
+                    <div class="item-card">
+                        <b>👤 ${escapeHtml(name)}</b> (⭐ ${st.stars || 0})<br>
+                        <span style="font-size: 13px; color: #636e72;">Пошта: ${escapeHtml(st.email || '-')}</span><br>
+                        <span style="font-size: 13px;">Пароль: <b id="passMask_${idx}">••••••••</b></span>
+                        <button onclick="toggleStudentPassword(${idx}, '${escapeJs(st.password || '')}')" style="background: #0984e3; font-size: 13px; padding: 7px; margin-top: 6px;">👁️ Показати пароль</button>
+                        <button onclick="deleteStudentAccount('${escapeJs(name)}')" style="background: #d63031; font-size: 13px; padding: 7px; margin-top: 5px;">🗑️ Видалити акаунт</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        const teacherChatBox = document.getElementById('teacherGeneralChatBox');
+        const messages = db.generalChat || [];
+        teacherChatBox.innerHTML = messages.map(m => `<b>${escapeHtml(m.sender)}:</b> ${escapeHtml(m.text)}`).join('<br>') || "Повідомлень у чаті поки немає.";
+        teacherChatBox.scrollTop = teacherChatBox.scrollHeight;
+    }
+
+    // Показ/приховування пароля учня в кабінеті вчителя
+    function toggleStudentPassword(idx, realPass) {
+        const el = document.getElementById(`passMask_${idx}`);
+        if (!el) return;
+        el.innerText = el.innerText === "••••••••" ? realPass : "••••••••";
+    }
+
+    // Видалення акаунту учня вчителем
+    async function deleteStudentAccount(studentName) {
+        const confirmed = await showConfirm(`Видалити акаунт учня "${studentName}"?`);
+        if (!confirmed) return;
+        await loadFromCloud();
+        if (db.students && db.students[studentName]) {
+            delete db.students[studentName];
+        }
+        db.submissions = (db.submissions || []).filter(s => s.student !== studentName);
+        await saveToCloud();
+        renderTeacherPanel();
+        showMessage(`Акаунт "${studentName}" видалено!`);
+    }
+
+    // Нарахування +10 зірочок за здану роботу
+    async function giveStar(studentName, subIndex) {
+        await loadFromCloud();
+        if (!db.students[studentName]) return;
+        db.students[studentName].stars = (db.students[studentName].stars || 0) + 10;
+        if (typeof subIndex === 'number' && db.submissions[subIndex]) {
+            db.submissions.splice(subIndex, 1);
+        }
+        await saveToCloud();
+        renderTeacherPanel();
+        showMessage(`Нараховано +10 зірочок для ${studentName}!`);
+    }
+
+    // Повідомлення вчителя у спільний чат
+    async function sendTeacherChatMessage() {
+        const input = document.getElementById('teacherChatInput');
+        const text = input.value.trim();
+        if (!text) return;
+        await loadFromCloud();
+        if (!Array.isArray(db.generalChat)) db.generalChat = [];
+        db.generalChat.push({ sender: "Вчитель", text });
+        await saveToCloud();
+        input.value = "";
+        renderTeacherPanel();
+    }
+
+    // Очищення спільного чату вчителем
+    async function clearGeneralChat() {
+        const confirmed = await showConfirm("Очистити весь чат учнів?");
+        if (!confirmed) return;
+        await loadFromCloud();
+        db.generalChat = [];
+        await saveToCloud();
+        renderTeacherPanel();
+    }
+
+    // Пасхалка 1: автор (3 кліки по крапці або слово nikita / нікіта)
+    let eggClicks = 0;
+    let eggTimer = null;
+    function triggerEasterEgg() {
+        eggClicks++;
+        clearTimeout(eggTimer);
+        eggTimer = setTimeout(() => { eggClicks = 0; }, 1200);
+        if (eggClicks >= 3) {
+            eggClicks = 0;
+            showMessage("🚀 Секретна пасхалочка: цей сайт робив Нікіта!");
+        }
+    }
+
+    // Пасхалка 2: приховані +100 зірочок (7 кліків по рядку зірочок або код star100 у кабінеті учня)
+    let secretTapCount = 0;
+    let secretTapTimer = null;
+
+    function handleSecretStarsTap() {
+        if (!currentUser) return;
+        secretTapCount++;
+        clearTimeout(secretTapTimer);
+        secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1500);
+
+        if (secretTapCount >= 7) {
+            secretTapCount = 0;
+            grantSecret100Stars();
+        }
+    }
+
+    async function grantSecret100Stars() {
+        if (!currentUser) return;
+        await loadFromCloud();
+        if (!db.students || !db.students[currentUser]) return;
+
+        if (db.students[currentUser].secretStarUsed) {
+            showMessage("Секретний бонус на цьому акаунті вже активовано!");
+            return;
+        }
+
+        db.students[currentUser].stars = (db.students[currentUser].stars || 0) + 100;
+        db.students[currentUser].secretStarUsed = true;
+        await saveToCloud();
+        updateStudentUI();
+        showMessage("⭐ Секретна пасхалка знайдена! Тобі нараховано +100 зірочок!");
+    }
+
+    let typedBuffer = "";
+    document.addEventListener("keydown", (e) => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+        if (e.key.length === 1) {
+            typedBuffer = (typedBuffer + e.key.toLowerCase()).slice(-12);
+            if (typedBuffer.endsWith("nikita") || typedBuffer.endsWith("нікіта")) {
+                typedBuffer = "";
+                showMessage("🚀 Секретна пасхалочка: цей сайт робив Нікіта!");
+            } else if (typedBuffer.endsWith("star100") && currentUser) {
+                typedBuffer = "";
+                grantSecret100Stars();
+            }
+        }
+    });
+
+    function escapeHtml(str) {
+        return String(str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    function escapeJs(str) {
+        return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+</script>
+</body>
+</html>
