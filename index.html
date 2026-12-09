@@ -238,6 +238,56 @@
         .border-ice { border: 4px solid #00d2d3 !important; box-shadow: 0 0 12px #00d2d3; }
         .border-diamond { border: 4px solid #ffffff !important; box-shadow: 0 0 15px #74b9ff, inset 0 0 10px #ffffff; }
         .border-vip { border: 4px solid #f1c40f !important; box-shadow: 0 0 20px #f39c12, inset 0 0 10px #f1c40f; }
+
+        /* Міні-аватар у рейтингу та модальне вікно перегляду профілю */
+        .lb-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: transform 0.12s ease, background 0.15s ease;
+        }
+        .lb-row:hover {
+            background: #eef3f8;
+            transform: translateY(-1px);
+        }
+        .mini-avatar-wrap {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+        }
+        .mini-avatar {
+            width: 44px;
+            height: 44px;
+            background: #dfe6e9;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            border: 3px solid transparent;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+        .mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .mini-vip-crown {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 14px;
+            z-index: 5;
+            pointer-events: none;
+        }
+        .lb-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .lb-hint {
+            font-size: 12px;
+            color: #636e72;
+        }
     </style>
 </head>
 <body>
@@ -390,6 +440,20 @@
             <p id="confirmMessage" style="margin-top: 0; font-weight: 600; color: #2d3436;"></p>
             <button id="confirmYesBtn" style="background: #d63031;">Підтвердити</button>
             <button id="confirmNoBtn" style="background: #636e72;">Скасувати</button>
+        </div>
+    </div>
+
+    <!-- Модальне вікно перегляду аватарки учня з рейтингу -->
+    <div id="avatarPreviewOverlay" class="confirm-overlay hidden" onclick="if(event.target===this) closeAvatarPreview()">
+        <div class="confirm-modal" style="padding-top: 32px;">
+            <div class="avatar-container">
+                <div id="previewVipCrown" class="vip-crown">👑</div>
+                <div id="previewAvatarBox" class="avatar-box" style="width: 130px; height: 130px; font-size: 50px;">👤</div>
+                <div id="previewVipLabel" class="vip-label">Ти самий найкращий</div>
+            </div>
+            <h3 id="previewStudentName" style="margin: 18px 0 6px 0; color: #2d3436;"></h3>
+            <p id="previewStudentStars" style="margin: 0 0 16px 0; color: #636e72; font-weight: 600;"></p>
+            <button onclick="closeAvatarPreview()" style="background: #0984e3;">Закрити</button>
         </div>
     </div>
 
@@ -779,7 +843,12 @@
     function renderLeaderboard() {
         const list = document.getElementById('leaderboardList');
         const entries = Object.entries(db.students || {})
-            .map(([name, info]) => ({ name, stars: info.stars || 0 }))
+            .map(([name, info]) => ({
+                name,
+                stars: info.stars || 0,
+                avatar: info.avatar || '',
+                border: info.border || 'none'
+            }))
             .sort((a, b) => b.stars - a.stars);
 
         if (entries.length === 0) {
@@ -787,9 +856,80 @@
             return;
         }
 
-        list.innerHTML = entries.map((item, idx) =>
-            `<div class="item-card"><b>#${idx + 1} ${escapeHtml(item.name)}</b> — ⭐ ${item.stars} зірочок</div>`
-        ).join('');
+        const borderClasses = {
+            fire: 'border-fire',
+            neon: 'border-neon',
+            space: 'border-space',
+            lightning: 'border-lightning',
+            ice: 'border-ice',
+            diamond: 'border-diamond',
+            vip: 'border-vip'
+        };
+
+        list.innerHTML = entries.map((item, idx) => {
+            const bClass = borderClasses[item.border] || '';
+            const crownHtml = item.border === 'vip' ? '<span class="mini-vip-crown">👑</span>' : '';
+            const imgHtml = item.avatar
+                ? `<img src="${escapeHtml(item.avatar)}" alt="Avatar" onerror="this.remove(); this.parentElement.textContent='👤';">`
+                : '👤';
+
+            return `
+                <div class="item-card lb-row" onclick="openAvatarPreview('${escapeJs(item.name)}')">
+                    <div class="mini-avatar-wrap">
+                        ${crownHtml}
+                        <div class="mini-avatar ${bClass}">${imgHtml}</div>
+                    </div>
+                    <div class="lb-info">
+                        <b>#${idx + 1} ${escapeHtml(item.name)}</b><br>
+                        <span>⭐ ${item.stars} зірочок</span>
+                    </div>
+                    <span class="lb-hint">👁️</span>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // Відкриття збільшеного перегляду аватарки учня з рейтингу
+    function openAvatarPreview(studentName) {
+        const student = db.students && db.students[studentName];
+        if (!student) return;
+
+        const box = document.getElementById('previewAvatarBox');
+        const crown = document.getElementById('previewVipCrown');
+        const label = document.getElementById('previewVipLabel');
+        const nameEl = document.getElementById('previewStudentName');
+        const starsEl = document.getElementById('previewStudentStars');
+        const overlay = document.getElementById('avatarPreviewOverlay');
+
+        box.className = 'avatar-box';
+        crown.style.display = 'none';
+        label.style.display = 'none';
+
+        const bType = student.border || 'none';
+        if (bType === 'fire') box.classList.add('border-fire');
+        else if (bType === 'neon') box.classList.add('border-neon');
+        else if (bType === 'space') box.classList.add('border-space');
+        else if (bType === 'lightning') box.classList.add('border-lightning');
+        else if (bType === 'ice') box.classList.add('border-ice');
+        else if (bType === 'diamond') box.classList.add('border-diamond');
+        else if (bType === 'vip') {
+            box.classList.add('border-vip');
+            crown.style.display = 'block';
+            label.style.display = 'block';
+        }
+
+        box.innerHTML = student.avatar
+            ? `<img src="${escapeHtml(student.avatar)}" alt="Avatar" onerror="this.remove(); this.parentElement.textContent='👤';">`
+            : '👤';
+
+        nameEl.innerText = studentName;
+        starsEl.innerText = `⭐ Зірочок: ${student.stars || 0}`;
+        overlay.classList.remove('hidden');
+    }
+
+    // Закриття модального вікна перегляду аватарки
+    function closeAvatarPreview() {
+        document.getElementById('avatarPreviewOverlay').classList.add('hidden');
     }
 
     // Побудова кабінету вчителя
