@@ -465,6 +465,9 @@
             grid-template-columns: repeat(2, 1fr);
             gap: 10px;
             margin-top: 10px;
+            max-height: 360px;
+            overflow-y: auto;
+            padding-right: 4px;
         }
         .gift-tile {
             background: var(--item-bg);
@@ -474,6 +477,17 @@
             text-align: center;
         }
         .gift-icon { font-size: 32px; display: block; margin-bottom: 4px; }
+        .gift-subtabs {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+        .gift-subtabs button {
+            margin-top: 0;
+            padding: 9px 8px;
+            font-size: 13px;
+        }
 
         /* Бейджі досягнень та теги в профілі рейтингу */
         .badge-chip {
@@ -740,22 +754,52 @@
         <!-- Вкладка 5: Подарунки 🎁 -->
         <div id="tabGifts" class="hidden">
             <h2>🎁 Подарунки та Зірки</h2>
-            <p style="font-size: 13px; color: var(--text-muted);">
-                Надсилай красиві подарунки або зірочки друзям! Усі подарунки видно у рейтингу.
+            <p style="font-size: 13px; font-weight: bold;">
+                ⭐ Твій баланс: <span id="giftsStarsBalance">0</span> зірочок
             </p>
 
-            <div class="item-card" style="border-left-color: #e84393;">
-                <b>🚀 Надіслати подарунок другу:</b>
-                <select id="giftRecipientSelect"></select>
+            <!-- Підвкладки розділу подарунків -->
+            <div class="gift-subtabs">
+                <button id="btnGiftSubFriend" onclick="showGiftSubtab('friend')" style="background: #e84393;">🚀 Подарувати другу</button>
+                <button id="btnGiftSubSelf" onclick="showGiftSubtab('self')" style="background: #636e72;">🛍️ Купити собі</button>
+                <button id="btnGiftSubTransfer" onclick="showGiftSubtab('transfer')" style="background: #636e72;">💸 Переслати зірки</button>
+                <button id="btnGiftSubMine" onclick="showGiftSubtab('mine')" style="background: #636e72;">📥 Мої подарунки (<span id="myGiftsCountBadge">0</span>)</button>
+            </div>
 
-                <div class="gift-grid" id="giftCatalogGrid"></div>
+            <!-- Підвкладка 1: Подарувати другу за платно -->
+            <div id="giftSubFriend" class="item-card" style="border-left-color: #e84393;">
+                <b>🚀 Подарувати другу за зірочки (24 подарунки):</b>
+                <select id="giftRecipientSelect"></select>
 
                 <label style="font-size: 13px;"><b>Коментар до подарунка (необов'язково):</b></label>
                 <input type="text" id="giftNoteInput" placeholder="Наприклад: Тримай за круту гру!" maxlength="50">
+
+                <div class="gift-grid" id="giftCatalogGrid"></div>
             </div>
 
-            <h3 style="margin-top: 18px;">📥 Мої отримані подарунки</h3>
-            <div id="myReceivedGiftsList"></div>
+            <!-- Підвкладка 2: Купити подарунок собі -->
+            <div id="giftSubSelf" class="item-card hidden" style="border-left-color: #00b894;">
+                <b>🛍️ Купити подарунок собі (24 подарунки):</b>
+                <p style="font-size: 12px; color: var(--text-muted); margin: 4px 0 8px 0;">
+                    Купи подарунок за зірочки у свою колекцію — він з'явиться у твоїх подарунках та в рейтингу!
+                </p>
+                <div class="gift-grid" id="selfGiftCatalogGrid"></div>
+            </div>
+
+            <!-- Підвкладка 3: Переслати зірочки учню -->
+            <div id="giftSubTransfer" class="item-card hidden" style="border-left-color: #f39c12;">
+                <b>💸 Переслати зірочки учню:</b>
+                <select id="starTransferRecipientSelect"></select>
+                <input type="number" id="starTransferAmountInput" placeholder="Скільки зірочок переслати (наприклад: 25)" min="1" max="100000">
+                <input type="text" id="starTransferNoteInput" placeholder="Коментар до переказу (необов'язково)" maxlength="50">
+                <button onclick="transferStarsToStudent()" style="background: #f39c12;">💸 Переслати зірочки</button>
+            </div>
+
+            <!-- Підвкладка 4: Мої отримані та куплені подарунки -->
+            <div id="giftSubMine" class="hidden">
+                <h3 style="margin-top: 8px;">📥 Мої подарунки</h3>
+                <div id="myReceivedGiftsList" style="max-height: 360px; overflow-y: auto;"></div>
+            </div>
         </div>
 
         <!-- Вкладка 6: Рейтинг 🏆 -->
@@ -788,6 +832,24 @@
     <!-- Кабінет вчителя -->
     <div id="teacherCard" class="card hidden">
         <h2>📚 Кабінет Вчителя</h2>
+
+        <!-- 0. Безкоштовне дарування подарунків учням від вчителя -->
+        <div class="item-card" style="border-left-color: #e84393;">
+            <button type="button" class="collapsible-toggle-btn" onclick="toggleTeacherSection('teacherGifts')">
+                <span>🎁 Подарувати подарунок учню (безкоштовно)</span>
+                <span id="teacherGiftsToggleIcon">▼ Розгорнути</span>
+            </button>
+            <div id="teacherGiftsBody" class="collapsible-body hidden">
+                <select id="teacherGiftStudentSelect"></select>
+                <select id="teacherGiftItemSelect"></select>
+                <input type="text" id="teacherGiftNoteInput" placeholder="Побажання учню (необов'язково)" maxlength="60">
+                <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 10px; cursor: pointer;">
+                    <input type="checkbox" id="teacherGiftBonusStarsCheckbox" style="width: auto; margin: 0;">
+                    Також нарахувати бонусні зірки подарунка
+                </label>
+                <button type="button" onclick="sendTeacherFreeGift()" style="background: #e84393;">🎁 Подарувати безкоштовно</button>
+            </div>
+        </div>
 
         <!-- 1. Нарахування зірочок за урок (згортається/розгортається + історія) -->
         <div class="item-card" style="border-left-color: #f1c40f;">
@@ -953,14 +1015,32 @@
         desc: 'Рідкісна рамка з Колеса Фортуни'
     };
 
-    // Каталог подарунків
+    // Каталог подарунків (24 різноманітні подарунки від бюджетних до легендарних)
     const TG_GIFTS = [
+        { id: 'lollipop', icon: '🍭', name: 'Солодкий льодяник', price: 10, bonusStars: 5 },
+        { id: 'cocoa', icon: '☕', name: 'Гаряче какао', price: 15, bonusStars: 7 },
         { id: 'teddy', icon: '🧸', name: 'Плюшевий ведмедик', price: 25, bonusStars: 10 },
+        { id: 'pizza', icon: '🍕', name: 'Шматочок піци', price: 35, bonusStars: 15 },
         { id: 'rose', icon: '🌹', name: 'Чарівна троянда', price: 50, bonusStars: 20 },
+        { id: 'gamepad', icon: '🎮', name: 'Геймпад профі', price: 75, bonusStars: 35 },
         { id: 'cake', icon: '🎂', name: 'Святковий торт', price: 100, bonusStars: 45 },
+        { id: 'headphones', icon: '🎧', name: 'Топові навушники', price: 130, bonusStars: 60 },
+        { id: 'skate', icon: '🛹', name: 'Неоновий скейт', price: 160, bonusStars: 75 },
         { id: 'rocket', icon: '🚀', name: 'Космічна ракета', price: 200, bonusStars: 100 },
+        { id: 'doggy', icon: '🐶', name: 'Вірний песик', price: 250, bonusStars: 120 },
+        { id: 'ninja_cat', icon: '🐱', name: 'Котик-ніндзя', price: 250, bonusStars: 120 },
+        { id: 'dragon', icon: '🐉', name: 'Вогняний дракон', price: 300, bonusStars: 150 },
         { id: 'diamond_gift', icon: '💎', name: 'Діамант', price: 350, bonusStars: 180 },
-        { id: 'crown_gift', icon: '👑', name: 'Золота корона', price: 500, bonusStars: 260 }
+        { id: 'trophy_gift', icon: '🏆', name: 'Золотий кубок', price: 420, bonusStars: 210 },
+        { id: 'crown_gift', icon: '👑', name: 'Золота корона', price: 500, bonusStars: 260 },
+        { id: 'unicorn', icon: '🦄', name: 'Чарівний єдиноріг', price: 600, bonusStars: 310 },
+        { id: 'supercar', icon: '🏎️', name: 'Суперкар', price: 750, bonusStars: 390 },
+        { id: 'ufo', icon: '🛸', name: 'Літаюча тарілка', price: 900, bonusStars: 470 },
+        { id: 'castle', icon: '🏰', name: 'Королівський замок', price: 1200, bonusStars: 650 },
+        { id: 'galaxy', icon: '🌌', name: 'Власна галактика', price: 1500, bonusStars: 800 },
+        { id: 'saturn', icon: '🪐', name: 'Сатурн у подарунок', price: 1800, bonusStars: 950 },
+        { id: 'thor_hammer', icon: '⚡', name: 'Молот Тора', price: 2100, bonusStars: 1150 },
+        { id: 'legend_comet', icon: '🌠', name: 'Легендарна комета', price: 2500, bonusStars: 1400 }
     ];
 
     // Сектори Колеса Фортуни
@@ -989,6 +1069,7 @@
 
     // Стан розгортання секцій у кабінеті вчителя та динамічних варіантів тесту
     const teacherSectionsOpen = {
+        teacherGifts: false,
         lessonStars: false,
         tests: false
     };
@@ -1755,6 +1836,13 @@
                 title: 'Щедра душа',
                 desc: 'Отримати або подарувати перший подарунок',
                 unlocked: (st.gifts || []).length >= 1 || (st.giftsSentCount || 0) >= 1
+            },
+            {
+                id: 'gift_collector_5',
+                icon: '🧸',
+                title: 'Колекціонер подарунків',
+                desc: 'Зібрати 5 подарунків у своїй колекції',
+                unlocked: (st.gifts || []).length >= 5
             }
         ];
     }
@@ -1774,19 +1862,58 @@
         `).join('');
     }
 
-    // Подарунки
+    // Подарунки та переказ зірочок
+    let activeGiftSubtab = 'friend';
+
+    function showGiftSubtab(sub) {
+        activeGiftSubtab = sub;
+        document.getElementById('giftSubFriend').classList.toggle('hidden', sub !== 'friend');
+        document.getElementById('giftSubSelf').classList.toggle('hidden', sub !== 'self');
+        document.getElementById('giftSubTransfer').classList.toggle('hidden', sub !== 'transfer');
+        document.getElementById('giftSubMine').classList.toggle('hidden', sub !== 'mine');
+
+        document.getElementById('btnGiftSubFriend').style.background = (sub === 'friend') ? '#e84393' : '#636e72';
+        document.getElementById('btnGiftSubSelf').style.background = (sub === 'self') ? '#00b894' : '#636e72';
+        document.getElementById('btnGiftSubTransfer').style.background = (sub === 'transfer') ? '#f39c12' : '#636e72';
+        document.getElementById('btnGiftSubMine').style.background = (sub === 'mine') ? '#0984e3' : '#636e72';
+    }
+
     function renderGiftsTab() {
         if (!currentUser || !db.students[currentUser]) return;
         const st = db.students[currentUser];
+        normalizeStudent(st);
 
-        const select = document.getElementById('giftRecipientSelect');
+        document.getElementById('giftsStarsBalance').innerText = st.stars || 0;
+        document.getElementById('myGiftsCountBadge').innerText = (st.gifts || []).length;
+        showGiftSubtab(activeGiftSubtab);
+
         const others = Object.keys(db.students || {}).filter(n => n !== currentUser);
+
+        const transferSelect = document.getElementById('starTransferRecipientSelect');
+        const giftSelect = document.getElementById('giftRecipientSelect');
         if (others.length === 0) {
-            select.innerHTML = `<option value="">Немає інших учнів для подарунка</option>`;
+            transferSelect.innerHTML = `<option value="">Немає інших учнів для переказу</option>`;
+            giftSelect.innerHTML = `<option value="">Немає інших учнів для подарунка</option>`;
         } else {
-            select.innerHTML = others.map(n => `<option value="${escapeHtml(n)}">Кому: ${escapeHtml(n)}</option>`).join('');
+            const optionsHtml = others.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)} (⭐ ${db.students[n].stars || 0})</option>`).join('');
+            transferSelect.innerHTML = optionsHtml;
+            giftSelect.innerHTML = optionsHtml;
         }
 
+        // Купівля подарунка собі
+        const selfGrid = document.getElementById('selfGiftCatalogGrid');
+        selfGrid.innerHTML = TG_GIFTS.map(g => `
+            <div class="gift-tile">
+                <span class="gift-icon">${g.icon}</span>
+                <b style="font-size: 13px;">${g.name}</b><br>
+                <span style="font-size: 11px; color: var(--text-muted);">У власну колекцію</span>
+                <button onclick="buyGiftForSelf('${g.id}')" style="background: #00b894; font-size: 12px; padding: 7px; margin-top: 6px;">
+                    Купити собі за ${g.price} ⭐
+                </button>
+            </div>
+        `).join('');
+
+        // Платний подарунок другу
         const grid = document.getElementById('giftCatalogGrid');
         grid.innerHTML = TG_GIFTS.map(g => `
             <div class="gift-tile">
@@ -1802,16 +1929,83 @@
         const receivedList = document.getElementById('myReceivedGiftsList');
         const gifts = st.gifts || [];
         if (gifts.length === 0) {
-            receivedList.innerHTML = `<div class="item-card">Поки немає отриманих подарунків.</div>`;
+            receivedList.innerHTML = `<div class="item-card">Поки немає подарунків.</div>`;
         } else {
             receivedList.innerHTML = gifts.slice().reverse().map(g => `
                 <div class="item-card" style="border-left-color: #e84393;">
-                    <span style="font-size: 22px;">${g.icon}</span> <b>${escapeHtml(g.name)}</b> (+${g.bonusStars} ⭐)<br>
+                    <span style="font-size: 22px;">${g.icon}</span> <b>${escapeHtml(g.name)}</b> ${g.bonusStars ? `(+${g.bonusStars} ⭐)` : ''}<br>
                     <span style="font-size: 13px;">Від кого: <b>${escapeHtml(g.from)}</b></span>
                     ${g.note ? `<br><i style="font-size: 12px; color: var(--text-muted);">«${escapeHtml(g.note)}»</i>` : ''}
                 </div>
             `).join('');
         }
+    }
+
+    async function transferStarsToStudent() {
+        const recipient = document.getElementById('starTransferRecipientSelect').value;
+        const amount = parseInt(document.getElementById('starTransferAmountInput').value, 10);
+        const note = document.getElementById('starTransferNoteInput').value.trim();
+
+        if (!recipient) {
+            showMessage("Оберіть учня для переказу зірочок!");
+            return;
+        }
+        if (isNaN(amount) || amount <= 0) {
+            showMessage("Введіть коректну кількість зірочок (більше 0)!");
+            return;
+        }
+
+        await loadFromCloud();
+        const sender = db.students[currentUser];
+        const target = db.students[recipient];
+        if (!sender || !target) return;
+
+        normalizeStudent(sender);
+        normalizeStudent(target);
+
+        if (sender.stars < amount) {
+            showMessage(`Недостатньо зірочок! На балансі ${sender.stars} ⭐.`);
+            return;
+        }
+
+        sender.stars -= amount;
+        target.stars += amount;
+
+        await saveToCloud();
+        document.getElementById('starTransferAmountInput').value = '';
+        document.getElementById('starTransferNoteInput').value = '';
+        updateStudentUI();
+        renderGiftsTab();
+        showMessage(`💸 Ви переслали ${amount} ⭐ учню ${recipient}${note ? ` («${note}»)` : ''}!`);
+    }
+
+    async function buyGiftForSelf(giftId) {
+        const gift = TG_GIFTS.find(g => g.id === giftId);
+        if (!gift || !currentUser) return;
+
+        await loadFromCloud();
+        const st = db.students[currentUser];
+        if (!st) return;
+        normalizeStudent(st);
+
+        if (st.stars < gift.price) {
+            showMessage(`Недостатньо зірочок для купівлі подарунка! Потрібно ${gift.price} ⭐.`);
+            return;
+        }
+
+        st.stars -= gift.price;
+        st.gifts.push({
+            icon: gift.icon,
+            name: gift.name,
+            from: "Куплено собі",
+            bonusStars: 0,
+            note: "Особистий подарунок"
+        });
+
+        await saveToCloud();
+        updateStudentUI();
+        renderGiftsTab();
+        showMessage(`🛍️ Ви купили собі подарунок ${gift.icon} ${gift.name} за ${gift.price} ⭐!`);
     }
 
     async function sendGiftToStudent(giftId) {
@@ -1991,7 +2185,7 @@
         } else {
             giftsEl.innerHTML = student.gifts.slice().reverse().map(g => `
                 <div style="font-size:13px; padding:4px 0; border-bottom:1px solid var(--border-color);">
-                    ${g.icon} <b>${escapeHtml(g.name)}</b> від <b>${escapeHtml(g.from)}</b> (+${g.bonusStars} ⭐)
+                    ${g.icon} <b>${escapeHtml(g.name)}</b> від <b>${escapeHtml(g.from)}</b> ${g.bonusStars ? `(+${g.bonusStars} ⭐)` : ''}
                 </div>
             `).join('');
         }
@@ -2139,6 +2333,13 @@
     }
 
     function applyTeacherSectionsState() {
+        const giftsBody = document.getElementById('teacherGiftsBody');
+        const giftsIcon = document.getElementById('teacherGiftsToggleIcon');
+        if (giftsBody && giftsIcon) {
+            giftsBody.classList.toggle('hidden', !teacherSectionsOpen.teacherGifts);
+            giftsIcon.innerText = teacherSectionsOpen.teacherGifts ? '▲ Згорнути' : '▼ Розгорнути';
+        }
+
         const lessonBody = document.getElementById('lessonStarsBody');
         const lessonIcon = document.getElementById('lessonStarsToggleIcon');
         if (lessonBody && lessonIcon) {
@@ -2228,11 +2429,20 @@
 
         const studentNames = Object.keys(db.students || {});
         const lessonSelect = document.getElementById('teacherLessonStudentSelect');
+        const teacherGiftStudentSelect = document.getElementById('teacherGiftStudentSelect');
         if (studentNames.length === 0) {
             lessonSelect.innerHTML = `<option value="">Немає зареєстрованих учнів</option>`;
+            teacherGiftStudentSelect.innerHTML = `<option value="">Немає зареєстрованих учнів</option>`;
         } else {
-            lessonSelect.innerHTML = studentNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)} (⭐ ${db.students[n].stars || 0})</option>`).join('');
+            const studentOpts = studentNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)} (⭐ ${db.students[n].stars || 0})</option>`).join('');
+            lessonSelect.innerHTML = studentOpts;
+            teacherGiftStudentSelect.innerHTML = studentOpts;
         }
+
+        const teacherGiftItemSelect = document.getElementById('teacherGiftItemSelect');
+        teacherGiftItemSelect.innerHTML = TG_GIFTS.map(g =>
+            `<option value="${escapeHtml(g.id)}">${g.icon} ${escapeHtml(g.name)} (бонус +${g.bonusStars} ⭐)</option>`
+        ).join('');
 
         const testsContainer = document.getElementById('teacherActiveTestsList');
         const tests = db.tests || [];
@@ -2340,6 +2550,44 @@
         const messages = db.generalChat || [];
         teacherChatBox.innerHTML = messages.map(m => `<b>${escapeHtml(m.sender)}:</b> ${escapeHtml(m.text)}`).join('<br>') || "Повідомлень у чаті поки немає.";
         teacherChatBox.scrollTop = teacherChatBox.scrollHeight;
+    }
+
+    async function sendTeacherFreeGift() {
+        const studentName = document.getElementById('teacherGiftStudentSelect').value;
+        const giftId = document.getElementById('teacherGiftItemSelect').value;
+        const note = document.getElementById('teacherGiftNoteInput').value.trim();
+        const withBonus = document.getElementById('teacherGiftBonusStarsCheckbox').checked;
+
+        if (!studentName) {
+            showMessage("Оберіть учня для подарунка!");
+            return;
+        }
+        const gift = TG_GIFTS.find(g => g.id === giftId);
+        if (!gift) return;
+
+        await loadFromCloud();
+        const st = db.students[studentName];
+        if (!st) return;
+        normalizeStudent(st);
+
+        const bonusToAdd = withBonus ? (gift.bonusStars || 0) : 0;
+        if (bonusToAdd > 0) {
+            st.stars += bonusToAdd;
+        }
+
+        st.gifts.push({
+            icon: gift.icon,
+            name: gift.name,
+            from: "Вчитель",
+            bonusStars: bonusToAdd,
+            note: note
+        });
+
+        await saveToCloud();
+        document.getElementById('teacherGiftNoteInput').value = '';
+        document.getElementById('teacherGiftBonusStarsCheckbox').checked = false;
+        renderTeacherPanel();
+        showMessage(`🎁 Вчитель безкоштовно подарував ${gift.icon} ${gift.name} учню ${studentName}!`);
     }
 
     async function awardLessonStars() {
