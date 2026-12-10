@@ -6,10 +6,36 @@
     <title>Онлайн-Школа зі Зірочками</title>
 
     <style>
+        /* Кольорові змінні для світлої та темної теми */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #74b9ff, #a29bfe);
+            --card-bg: #ffffff;
+            --text-main: #2d3436;
+            --text-muted: #636e72;
+            --item-bg: #f8f9fa;
+            --border-color: #dfe6e9;
+            --hover-bg: #eef3f8;
+            --input-bg: #ffffff;
+            --menu-bg: #ffffff;
+        }
+
+        body.dark-mode {
+            --bg-gradient: linear-gradient(135deg, #0f172a, #1e1b4b);
+            --card-bg: #1e293b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --item-bg: #0f172a;
+            --border-color: #334155;
+            --hover-bg: #1e293b;
+            --input-bg: #0f172a;
+            --menu-bg: #1e293b;
+        }
+
         /* Базові стилі сторінки */
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #74b9ff, #a29bfe);
+            background: var(--bg-gradient);
+            color: var(--text-main);
             margin: 0;
             padding: 20px;
             display: flex;
@@ -18,74 +44,167 @@
             justify-content: center;
             min-height: 100vh;
             box-sizing: border-box;
+            position: relative;
+            overflow-x: hidden;
+            transition: background 0.3s ease, color 0.3s ease;
         }
+
+        /* Шар для емодзі-шпалер */
+        #emojiWallpaperLayer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+            opacity: 0.28;
+            user-select: none;
+        }
+        .wallpaper-emoji {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            line-height: 1;
+        }
+
+        /* Кнопка темної/світлої теми 🌓 */
+        .theme-toggle-btn {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            color: var(--text-main);
+            border: 2px solid var(--border-color);
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 950;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+            margin: 0;
+            padding: 0;
+        }
+        .theme-toggle-btn:hover {
+            transform: scale(1.06);
+            background: var(--item-bg);
+        }
+
         .welcome-screen, .card {
-            background: white;
+            background: var(--card-bg);
+            color: var(--text-main);
             padding: 30px;
             width: 100%;
-            max-width: 500px;
-            border-radius: 12px;
-            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            max-width: 520px;
+            border-radius: 14px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.16);
             text-align: center;
             margin-bottom: 20px;
             position: relative;
             box-sizing: border-box;
+            z-index: 2;
+            transition: background 0.3s ease, color 0.3s ease;
         }
-        h1, h2 { color: #2d3436; }
-        input, textarea {
+        h1, h2, h3, h4 { color: var(--text-main); }
+        input, textarea, select {
             width: 100%;
             padding: 12px;
-            margin: 8px 0 15px 0;
-            border: 1px solid #dfe6e9;
-            border-radius: 6px;
+            margin: 8px 0 14px 0;
+            border: 1px solid var(--border-color);
+            background: var(--input-bg);
+            color: var(--text-main);
+            border-radius: 8px;
             box-sizing: border-box;
             font-size: 14px;
             text-align: left;
         }
         button {
             width: 100%;
-            padding: 12px;
+            padding: 11px;
             background: #0984e3;
             color: white;
             border: none;
-            border-radius: 6px;
-            font-size: 16px;
+            border-radius: 8px;
+            font-size: 15px;
             font-weight: bold;
             cursor: pointer;
             margin-top: 5px;
+            transition: opacity 0.2s, transform 0.1s;
         }
-        button:hover { background: #74b9ff; }
-        button:disabled { opacity: 0.6; cursor: not-allowed; }
-        
-        /* Аватар та VIP-атрибути */
-        .avatar-container {
-            display: inline-block;
+        button:hover { opacity: 0.92; }
+        button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+        /* Аватар, крила, головні убори та підписи */
+        .avatar-stage {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 18px auto 16px auto;
             position: relative;
-            margin: 0 auto 10px auto;
+            min-height: 110px;
+        }
+        .avatar-container {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
         }
         .avatar-box {
-            width: 90px;
-            height: 90px;
+            width: 92px;
+            height: 92px;
             background: #dfe6e9;
+            color: #2d3436;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 35px;
+            font-size: 36px;
             border: 4px solid transparent;
             overflow: hidden;
+            position: relative;
+            z-index: 3;
+            box-sizing: border-box;
         }
         .avatar-box img { width: 100%; height: 100%; object-fit: cover; }
-        
-        .vip-crown {
+
+        .avatar-hat {
             position: absolute;
-            top: -22px;
+            top: -26px;
             left: 50%;
             transform: translateX(-50%);
-            font-size: 28px;
-            display: none;
-            z-index: 5;
+            font-size: 30px;
+            z-index: 6;
+            pointer-events: none;
+            white-space: nowrap;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.25);
         }
+        .hat-gta6 {
+            background: linear-gradient(45deg, #ff0080, #7928ca, #ff8c00);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 900;
+            padding: 3px 8px;
+            border-radius: 10px;
+            top: -18px;
+            letter-spacing: 0.5px;
+            border: 1px solid #fff;
+        }
+        .avatar-wings {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 158px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 34px;
+            z-index: 1;
+            pointer-events: none;
+        }
+        .avatar-wings span:first-child { transform: scaleX(-1); display: inline-block; }
+
         .vip-label {
             position: absolute;
             bottom: -16px;
@@ -93,29 +212,33 @@
             transform: translateX(-50%);
             background: linear-gradient(45deg, #f39c12, #f1c40f);
             color: #fff;
-            font-size: 9px;
+            font-size: 10px;
             font-weight: bold;
-            padding: 2px 6px;
+            padding: 2px 8px;
             border-radius: 10px;
             white-space: nowrap;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-            display: none;
-            z-index: 5;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+            z-index: 6;
         }
 
         /* Картки елементів, домашка та чат */
         .item-card, .homework-item {
-            background: #f8f9fa;
+            background: var(--item-bg);
+            color: var(--text-main);
             padding: 12px;
             margin-top: 10px;
-            border-radius: 8px;
+            border-radius: 10px;
             text-align: left;
             border-left: 4px solid #0984e3;
+            border-top: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
         }
         .chat-box {
-            background: #fff;
-            border: 1px solid #dfe6e9;
-            border-radius: 6px;
+            background: var(--input-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
             padding: 10px;
             height: 150px;
             overflow-y: auto;
@@ -124,56 +247,59 @@
             font-size: 13px;
         }
 
-        /* Меню навігації учня */
+        /* Меню навігації учня (3 палички) */
         .menu-btn {
             position: absolute;
             top: 15px;
             right: 15px;
-            background: #dfe6e9;
-            color: #2d3436;
-            border: none;
-            width: 40px;
-            height: 40px;
-            border-radius: 6px;
+            background: var(--item-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            width: 42px;
+            height: 42px;
+            border-radius: 8px;
             font-size: 20px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
             margin-top: 0;
+            z-index: 20;
         }
         .menu-dropdown {
             position: absolute;
-            top: 60px;
+            top: 62px;
             right: 15px;
-            background: white;
-            border: 1px solid #dfe6e9;
-            border-radius: 8px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            background: var(--menu-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
             display: none;
             flex-direction: column;
-            width: 175px;
-            z-index: 10;
+            width: 215px;
+            z-index: 30;
             overflow: hidden;
         }
         .menu-dropdown button {
-            background: white;
-            color: #2d3436;
+            background: var(--menu-bg);
+            color: var(--text-main);
             border: none;
-            padding: 10px 15px;
+            border-bottom: 1px solid var(--border-color);
+            padding: 11px 14px;
             text-align: left;
             width: 100%;
             margin-top: 0;
             border-radius: 0;
-            font-weight: normal;
+            font-weight: 600;
             font-size: 14px;
         }
-        .menu-dropdown button:hover { background: #f1f2f6; }
+        .menu-dropdown button:last-child { border-bottom: none; }
+        .menu-dropdown button:hover { background: var(--hover-bg); }
         .hidden { display: none !important; }
 
         /* Блок підтвердження видалення домашки */
         .delete-box {
-            background: #fff5f5;
+            background: rgba(214, 48, 49, 0.1);
             border: 1px solid #ff7675;
             border-radius: 8px;
             padding: 12px;
@@ -189,11 +315,11 @@
             width: 8px;
             height: 8px;
             border-radius: 50%;
-            background: rgba(45, 52, 54, 0.12);
+            background: rgba(128, 128, 128, 0.25);
             cursor: default;
         }
 
-        /* Кастомне спливаюче сповіщення та модальне підтвердження (замість alert/confirm) */
+        /* Кастомне спливаюче сповіщення та модальне підтвердження */
         .custom-toast {
             position: fixed;
             bottom: 22px;
@@ -205,41 +331,49 @@
             border-radius: 10px;
             font-size: 14px;
             font-weight: 600;
-            box-shadow: 0 6px 18px rgba(0,0,0,0.22);
-            z-index: 1000;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+            z-index: 1200;
             max-width: 90%;
             text-align: center;
         }
         .confirm-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0,0,0,0.45);
+            background: rgba(0,0,0,0.55);
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 16px;
             z-index: 1100;
+            overflow-y: auto;
         }
         .confirm-modal {
-            background: white;
-            border-radius: 12px;
+            background: var(--card-bg);
+            color: var(--text-main);
+            border-radius: 14px;
             padding: 22px;
             width: 100%;
-            max-width: 360px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            max-width: 420px;
+            max-height: 88vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 28px rgba(0,0,0,0.3);
             text-align: center;
         }
 
         /* Рамки аватара */
-        .border-fire { border: 4px solid #ff4757 !important; box-shadow: 0 0 12px #ff4757; }
-        .border-neon { border: 4px solid #2ed573 !important; box-shadow: 0 0 15px #2ed573, inset 0 0 10px #2ed573; }
-        .border-space { border: 4px solid transparent !important; background: linear-gradient(white, white) padding-box, linear-gradient(45deg, #ff007f, #7928ca, #00dfd8) border-box !important; box-shadow: 0 0 15px #7928ca; }
-        .border-lightning { border: 4px solid #f1c40f !important; box-shadow: 0 0 12px #f1c40f; }
-        .border-ice { border: 4px solid #00d2d3 !important; box-shadow: 0 0 12px #00d2d3; }
-        .border-diamond { border: 4px solid #ffffff !important; box-shadow: 0 0 15px #74b9ff, inset 0 0 10px #ffffff; }
+        .border-fire { border: 4px solid #ff4757 !important; box-shadow: 0 0 14px #ff4757; }
+        .border-neon { border: 4px solid #2ed573 !important; box-shadow: 0 0 16px #2ed573, inset 0 0 10px #2ed573; }
+        .border-space { border: 4px solid transparent !important; background: linear-gradient(var(--card-bg), var(--card-bg)) padding-box, linear-gradient(45deg, #ff007f, #7928ca, #00dfd8) border-box !important; box-shadow: 0 0 15px #7928ca; }
+        .border-lightning { border: 4px solid #f1c40f !important; box-shadow: 0 0 14px #f1c40f; }
+        .border-ice { border: 4px solid #00d2d3 !important; box-shadow: 0 0 14px #00d2d3; }
+        .border-diamond { border: 4px solid #ffffff !important; box-shadow: 0 0 16px #74b9ff, inset 0 0 10px #ffffff; }
         .border-vip { border: 4px solid #f1c40f !important; box-shadow: 0 0 20px #f39c12, inset 0 0 10px #f1c40f; }
+        .border-bat { border: 4px solid #6c5ce7 !important; box-shadow: 0 0 16px #2d3436, 0 0 10px #a29bfe; }
+        .border-paris { border: 4px solid #fd79a8 !important; box-shadow: 0 0 15px #e84393; }
+        .border-gta6 { border: 4px solid #ff0080 !important; box-shadow: 0 0 18px #ff8c00, 0 0 10px #7928ca; }
+        .border-fortune { border: 4px solid #ffd700 !important; box-shadow: 0 0 22px #ff9f43, inset 0 0 12px #ffeaa7; }
 
-        /* Міні-аватар у рейтингу та модальне вікно перегляду профілю */
+        /* Міні-аватар у рейтингу */
         .lb-row {
             display: flex;
             align-items: center;
@@ -248,19 +382,23 @@
             transition: transform 0.12s ease, background 0.15s ease;
         }
         .lb-row:hover {
-            background: #eef3f8;
+            background: var(--hover-bg);
             transform: translateY(-1px);
         }
         .mini-avatar-wrap {
             position: relative;
-            width: 44px;
-            height: 44px;
+            width: 48px;
+            height: 48px;
             flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         .mini-avatar {
             width: 44px;
             height: 44px;
             background: #dfe6e9;
+            color: #2d3436;
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -269,9 +407,11 @@
             border: 3px solid transparent;
             overflow: hidden;
             box-sizing: border-box;
+            position: relative;
+            z-index: 2;
         }
         .mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
-        .mini-vip-crown {
+        .mini-hat {
             position: absolute;
             top: -12px;
             left: 50%;
@@ -279,18 +419,147 @@
             font-size: 14px;
             z-index: 5;
             pointer-events: none;
+            white-space: nowrap;
         }
-        .lb-info {
-            flex: 1;
-            min-width: 0;
+        .mini-wings {
+            position: absolute;
+            width: 68px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            z-index: 1;
+            pointer-events: none;
         }
-        .lb-hint {
+        .mini-wings span:first-child { transform: scaleX(-1); display: inline-block; }
+        .lb-info { flex: 1; min-width: 0; }
+        .lb-hint { font-size: 12px; color: var(--text-muted); }
+
+        /* Колесо фортуни */
+        .wheel-wrapper {
+            position: relative;
+            width: 250px;
+            height: 250px;
+            margin: 18px auto;
+        }
+        .wheel-pointer {
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 28px;
+            z-index: 10;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+        }
+        #fortuneWheelCanvas {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            border: 6px solid #f1c40f;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+            transition: transform 4.2s cubic-bezier(0.15, 0.85, 0.25, 1);
+        }
+
+        /* Сітка подарунків */
+        .gift-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .gift-tile {
+            background: var(--item-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+        }
+        .gift-icon { font-size: 32px; display: block; margin-bottom: 4px; }
+
+        /* Бейджі досягнень та теги в профілі рейтингу */
+        .badge-chip {
+            display: inline-block;
+            background: rgba(9, 132, 227, 0.14);
+            border: 1px solid rgba(9, 132, 227, 0.35);
+            color: var(--text-main);
+            padding: 4px 9px;
+            border-radius: 12px;
             font-size: 12px;
-            color: #636e72;
+            margin: 3px;
+            font-weight: 600;
+        }
+        .ach-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 8px;
+            background: var(--item-bg);
+            border: 1px solid var(--border-color);
+            text-align: left;
+        }
+        .ach-unlocked {
+            border-left: 5px solid #00b894;
+            background: rgba(0, 184, 148, 0.12);
+        }
+        .ach-locked {
+            opacity: 0.65;
+            border-left: 5px solid #b2bec3;
+        }
+        .btn-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .btn-row button { margin-top: 0; }
+
+        /* Кнопки розгортання/згортання секцій у кабінеті вчителя */
+        .collapsible-toggle-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            background: var(--item-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 15px;
+            font-weight: 700;
+            margin-top: 0;
+            cursor: pointer;
+        }
+        .collapsible-toggle-btn:hover {
+            background: var(--hover-bg);
+        }
+        .collapsible-body {
+            margin-top: 12px;
+        }
+        .option-input-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        .option-input-row input {
+            margin: 0;
+            flex: 1;
+        }
+        .small-action-btn {
+            width: auto !important;
+            padding: 8px 12px !important;
+            font-size: 12px !important;
+            margin-top: 0 !important;
         }
     </style>
 </head>
 <body>
+
+    <!-- Шар емодзі-шпалер -->
+    <div id="emojiWallpaperLayer"></div>
+
+    <!-- Кнопка перемикання темної / світлої теми 🌓 -->
+    <button class="theme-toggle-btn" onclick="toggleTheme()" title="Змінити тему">🌓</button>
 
     <!-- Екран входу / реєстрації -->
     <div id="welcomeScreen" class="welcome-screen">
@@ -300,7 +569,7 @@
         <input type="text" id="userNameInput" placeholder="Ваше ім'я">
         <input type="password" id="userPassInput" placeholder="Пароль учня">
         <button id="studentLoginBtn" onclick="loginOrRegisterStudent()" style="background: #00b894;">Увійти / Зареєструватися</button>
-        <hr style="margin: 20px 0; border: 0; border-top: 1px solid #dfe6e9;">
+        <hr style="margin: 20px 0; border: 0; border-top: 1px solid var(--border-color);">
         <input type="password" id="loginPass" placeholder="Пароль вчителя">
         <button onclick="loginAsTeacher()" style="background: #2d3436;">Увійти як вчитель</button>
         <span class="secret-dot" onclick="triggerEasterEgg()"></span>
@@ -311,76 +580,200 @@
         <button class="menu-btn" onclick="toggleMenu()">☰</button>
         <div id="menuDropdown" class="menu-dropdown">
             <button onclick="switchTab('profile')">Профіль 👫</button>
+            <button onclick="switchTab('shop')">Магазин 🏪</button>
+            <button onclick="switchTab('wheel')">Колесо фортуни 🎡</button>
+            <button onclick="switchTab('achievements')">Досягнення 🎖️</button>
+            <button onclick="switchTab('gifts')">Подарунки 🎁</button>
             <button onclick="switchTab('leaderboard')">Рейтинг 🏆</button>
-            <button onclick="switchTab('homework')">Домашка & Чат 📝</button>
+            <button onclick="switchTab('homework')">Домашка, Тести & Чат 📝</button>
         </div>
 
-        <!-- Вкладка Профіль -->
+        <!-- Вкладка 1: Профіль -->
         <div id="tabProfile">
-            <div class="avatar-container">
-                <div id="vipCrown" class="vip-crown">👑</div>
-                <div id="studentAvatar" class="avatar-box">👤</div>
-                <div id="vipLabel" class="vip-label">Ти самий найкращий</div>
+            <div class="avatar-stage">
+                <div class="avatar-container">
+                    <div id="studentWings" class="avatar-wings hidden"></div>
+                    <div id="studentHat" class="avatar-hat hidden"></div>
+                    <div id="studentAvatar" class="avatar-box">👤</div>
+                    <div id="studentCustomLabel" class="vip-label hidden"></div>
+                </div>
             </div>
+
             <h2 id="studentGreeting">Привіт, учню!</h2>
-            <p id="starsCounterLine" onclick="handleSecretStarsTap()" style="user-select: none;">⭐ Зірочок: <span id="studentStars">0</span></p>
+            <p id="starsCounterLine" onclick="handleSecretStarsTap()" style="user-select: none; font-size: 17px; font-weight: bold;">
+                ⭐ Зірочок: <span id="studentStars">0</span>
+            </p>
+
+            <!-- Фото профілю -->
             <div class="item-card">
                 <b>🖼️ Змінити фото профілю:</b><br>
                 <input type="file" id="uploadAvatar" accept="image/*" onchange="handleImageUpload(event)" style="margin-top: 8px;">
             </div>
-            <h3>🛍️ Магазин рамок</h3>
-            <div class="item-card">
-                <b>👑 VIP-рамка</b> - 1000 зірочок <br>
-                <button onclick="previewBorder('vip')" style="background: #f39c12; margin-bottom: 5px;">👀 Подивитися</button>
-                <button onclick="buyBorder('vip', 1000)" style="background: #e67e22; margin-top: 0;">Купити</button>
+
+            <!-- Розділ Куплені рамки -->
+            <div class="item-card" style="border-left-color: #00b894;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <b>🎒 Куплені та створені рамки</b>
+                    <button onclick="unequipFrame()" style="width: auto; padding: 5px 10px; font-size: 12px; background: #636e72; margin: 0;">Зняти рамку</button>
+                </div>
+                <div id="ownedFramesList" style="margin-top: 8px;"></div>
             </div>
-            <div class="item-card">
-                <b>🔥 Вогняна рамка</b> - 100 зірочок <br>
-                <button onclick="previewBorder('fire')" style="background: #ff4757; margin-bottom: 5px;">👀 Подивитися</button>
-                <button onclick="buyBorder('fire', 100)" style="background: #ff6b81; margin-top: 0;">Купити</button>
-            </div>
-            <div class="item-card">
-                <b>💚 Неонова рамка</b> - 300 зірочок <br>
-                <button onclick="previewBorder('neon')" style="background: #2ed573; margin-bottom: 5px;">👀 Подивитися</button>
-                <button onclick="buyBorder('neon', 300)" style="background: #26af5f; margin-top: 0;">Купити</button>
-            </div>
-            <div class="item-card">
-                <b>🌌 Космічна рамка</b> - 500 зірочок <br>
-                <button onclick="previewBorder('space')" style="background: #7928ca; margin-bottom: 5px;">👀 Подивитися</button>
-                <button onclick="buyBorder('space', 500)" style="background: #5f27cd; margin-top: 0;">Купити</button>
-            </div>
-            <div class="item-card">
-                <b>⚡ Блискавка</b> - 150 зірочок <br>
-                <button onclick="previewBorder('lightning')" style="background: #f1c40f; color: black; margin-bottom: 5px;">👀 Подивитися</button>
-                <button onclick="buyBorder('lightning', 150)" style="background: #f39c12; margin-top: 0;">Купити</button>
-            </div>
-            <div class="item-card">
-                <b>🧊 Крижана</b> - 200 зірочок <br>
-                <button onclick="previewBorder('ice')" style="background: #00d2d3; margin-bottom: 5px;">👀 Подивитися</button>
-                <button onclick="buyBorder('ice', 200)" style="background: #01a3a4; margin-top: 0;">Купити</button>
-            </div>
-            <div class="item-card">
-                <b>💎 Діамантова</b> - 400 зірочок <br>
-                <button onclick="previewBorder('diamond')" style="background: #74b9ff; margin-bottom: 5px;">👀 Подивитися</button>
-                <button onclick="buyBorder('diamond', 400)" style="background: #0984e3; margin-top: 0;">Купити</button>
-            </div>
-            <div class="item-card">
-                <button onclick="applySavedBorder()" style="background: #636e72;">Повернути свою рамку</button>
+
+            <!-- Налаштування фону смайликами -->
+            <div class="item-card" style="border-left-color: #a29bfe;">
+                <b>🎨 Фон зі смайликами:</b>
+                <p style="font-size: 12px; color: var(--text-muted); margin: 4px 0 8px 0;">Введи до 6 улюблених смайликів, і вони гарно заповнять задній фон:</p>
+                <input type="text" id="emojiWallpaperInput" placeholder="Наприклад: ⭐🚀🎮👑🔥" maxlength="24">
+                <div class="btn-row">
+                    <button onclick="saveEmojiWallpaper()" style="background: #6c5ce7;">Застосувати фон</button>
+                    <button onclick="clearEmojiWallpaper()" style="background: #636e72;">Очистити фон</button>
+                </div>
             </div>
         </div>
 
-        <!-- Вкладка Рейтинг -->
+        <!-- Вкладка 2: Магазин 🏪 + Конструктор власної рамки -->
+        <div id="tabShop" class="hidden">
+            <h2>🏪 Магазин рамок</h2>
+            <p style="font-weight: bold;">⭐ Твій баланс: <span id="shopStarsBalance">0</span> зірочок</p>
+
+            <div style="display: flex; gap: 6px; margin-bottom: 12px;">
+                <button onclick="showShopSubtab('catalog')" id="btnShopCatalog" style="background: #0984e3;">🛍️ Готові рамки</button>
+                <button onclick="showShopSubtab('creator')" id="btnShopCreator" style="background: #6c5ce7;">🎨 Створити свою рамку</button>
+            </div>
+
+            <!-- Підвкладка готових рамок -->
+            <div id="shopCatalogSubtab">
+                <div id="shopItemsList"></div>
+            </div>
+
+            <!-- Підвкладка конструктора власної рамки -->
+            <div id="shopCreatorSubtab" class="hidden">
+                <div class="item-card" style="border-left-color: #6c5ce7;">
+                    <h3 style="margin-top: 0;">🎨 Конструктор власної рамки</h3>
+
+                    <!-- Живе прев'ю створеної рамки -->
+                    <div class="avatar-stage" style="background: rgba(128,128,128,0.08); border-radius: 12px; padding: 14px 0;">
+                        <div class="avatar-container">
+                            <div id="creatorPreviewWings" class="avatar-wings hidden"></div>
+                            <div id="creatorPreviewHat" class="avatar-hat hidden"></div>
+                            <div id="creatorPreviewAvatar" class="avatar-box">😎</div>
+                            <div id="creatorPreviewText" class="vip-label hidden"></div>
+                        </div>
+                    </div>
+
+                    <label><b>Назва твоєї рамки:</b></label>
+                    <input type="text" id="customFrameName" placeholder="Наприклад: Моя Легенда" maxlength="25">
+
+                    <label><b>1. Колір рамки (+50 ⭐):</b></label>
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                        <input type="color" id="customFrameColor" value="#ff4757" oninput="updateCreatorPreview()" style="width: 60px; height: 42px; padding: 2px; margin: 0;">
+                        <label style="font-size: 13px; cursor: pointer;">
+                            <input type="checkbox" id="customFrameGlow" checked onchange="updateCreatorPreview()" style="width: auto; margin: 0;"> Неонове світіння (+30 ⭐)
+                        </label>
+                    </div>
+
+                    <label><b>2. Головний убір (шляпа / кепка):</b></label>
+                    <select id="customFrameHat" onchange="updateCreatorPreview()">
+                        <option value="none|0">Без шляпи (0 ⭐)</option>
+                        <option value="👑|150">👑 VIP-корона (+150 ⭐)</option>
+                        <option value="🎩|120">🎩 VIP-циліндр (+120 ⭐)</option>
+                        <option value="🧢|90">🧢 Стильна кепка (+90 ⭐)</option>
+                        <option value="gta6|200">🎮 Кепка GTA 6 (+200 ⭐)</option>
+                        <option value="🦇|140">🦇 Шляпа Кажана (+140 ⭐)</option>
+                        <option value="🥐|110">🥐 Паризький берет (+110 ⭐)</option>
+                        <option value="🤠|100">🤠 Ковбойський капелюх (+100 ⭐)</option>
+                        <option value="🧙‍♂️|160">🧙‍♂️ Капелюх мага (+160 ⭐)</option>
+                    </select>
+
+                    <label><b>3. Крила для рамки:</b></label>
+                    <select id="customFrameWings" onchange="updateCreatorPreview()">
+                        <option value="none|0">Без крил (0 ⭐)</option>
+                        <option value="🪽|180">🪽 Ангельські крила (+180 ⭐)</option>
+                        <option value="🦇|190">🦇 Крила кажана (+190 ⭐)</option>
+                        <option value="🔥|220">🔥 Вогняні крила фенікса (+220 ⭐)</option>
+                        <option value="🦋|150">🦋 Крила метелика (+150 ⭐)</option>
+                        <option value="⚡|200">⚡ Електричні крила (+200 ⭐)</option>
+                    </select>
+
+                    <label><b>4. Текст під рамкою (+70 ⭐ якщо заповнено):</b></label>
+                    <input type="text" id="customFrameText" placeholder="Наприклад: Бос школи" maxlength="22" oninput="updateCreatorPreview()">
+
+                    <p style="font-size: 16px; font-weight: bold; margin: 10px 0;">
+                        💰 Загальна вартість: <span id="customFrameTotalPrice">80</span> ⭐
+                    </p>
+                    <button onclick="buyCustomFrame()" style="background: #00b894;">✨ Створити та купити рамку</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Вкладка 3: Колесо фортуни 🎡 -->
+        <div id="tabWheel" class="hidden">
+            <h2>🎡 Колесо Фортуни</h2>
+            <p style="font-size: 14px;">
+                ⭐ Зірочок: <b id="wheelStarsBalance">0</b> <span id="wheelBonusSpinsWrap" class="hidden">| 🎟️ Бонусних спінів: <b id="wheelFreeSpins">0</b></span>
+            </p>
+            <p style="font-size: 12px; color: var(--text-muted);">
+                Крути колесо за 30 ⭐! Можна виграти зірочки, +1 або +2 бонусні спіни, ексклюзивну рамку <b>«🎰 Джекпот Фортуни»</b> (рідкісний шанс), нічого або втратити трохи зірочок!
+            </p>
+
+            <div class="wheel-wrapper">
+                <div class="wheel-pointer">🔻</div>
+                <canvas id="fortuneWheelCanvas" width="250" height="250"></canvas>
+            </div>
+
+            <div id="wheelResultText" style="font-weight: bold; min-height: 24px; margin: 10px 0; font-size: 15px;"></div>
+
+            <button id="spinWheelBtn" onclick="spinFortuneWheel()" style="background: linear-gradient(45deg, #f39c12, #e84393);">
+                🎡 Крутити колесо (30 ⭐)
+            </button>
+        </div>
+
+        <!-- Вкладка 4: Досягнення 🎖️ -->
+        <div id="tabAchievements" class="hidden">
+            <h2>🎖️ Мої Досягнення</h2>
+            <p style="font-size: 13px; color: var(--text-muted);">
+                Досягнення відображаються у твоєму профілі в рейтингу, але не впливають на місце в таблиці лідерів.
+            </p>
+            <div id="achievementsList"></div>
+        </div>
+
+        <!-- Вкладка 5: Подарунки 🎁 -->
+        <div id="tabGifts" class="hidden">
+            <h2>🎁 Подарунки та Зірки</h2>
+            <p style="font-size: 13px; color: var(--text-muted);">
+                Надсилай красиві подарунки або зірочки друзям! Усі подарунки видно у рейтингу.
+            </p>
+
+            <div class="item-card" style="border-left-color: #e84393;">
+                <b>🚀 Надіслати подарунок другу:</b>
+                <select id="giftRecipientSelect"></select>
+
+                <div class="gift-grid" id="giftCatalogGrid"></div>
+
+                <label style="font-size: 13px;"><b>Коментар до подарунка (необов'язково):</b></label>
+                <input type="text" id="giftNoteInput" placeholder="Наприклад: Тримай за круту гру!" maxlength="50">
+            </div>
+
+            <h3 style="margin-top: 18px;">📥 Мої отримані подарунки</h3>
+            <div id="myReceivedGiftsList"></div>
+        </div>
+
+        <!-- Вкладка 6: Рейтинг 🏆 -->
         <div id="tabLeaderboard" class="hidden">
             <h2>🏆 Рейтинг учнів</h2>
+            <p style="font-size: 12px; color: var(--text-muted);">Натисни на будь-якого учня, щоб побачити його рамки, подарунки, досягнення та зірочки!</p>
             <div id="leaderboardList" style="text-align: left;"></div>
         </div>
 
-        <!-- Вкладка Домашка та спільний чат -->
+        <!-- Вкладка 7: Домашка, Тести та спільний чат -->
         <div id="tabHomework" class="hidden">
             <h2>📝 Домашнє завдання</h2>
             <div id="studentTaskView" class="homework-item">Поки немає завдань.</div>
             <button onclick="submitDone()" style="background: #00b894; margin-top: 10px;">✅ Позначити як виконано</button>
-            
+
+            <h3 style="margin-top: 20px;">🧠 Тести від вчителя</h3>
+            <div id="studentTestsList"></div>
+
             <h3 style="margin-top: 20px;">💬 Чат між учнями</h3>
             <div id="studentChatBox" class="chat-box"></div>
             <input type="text" id="studentChatInput" placeholder="Написати в чат учнів..." onkeydown="if(event.key==='Enter') sendStudentMessage()">
@@ -395,14 +788,57 @@
     <!-- Кабінет вчителя -->
     <div id="teacherCard" class="card hidden">
         <h2>📚 Кабінет Вчителя</h2>
-        <h3>📝 Створити завдання</h3>
+
+        <!-- 1. Нарахування зірочок за урок (згортається/розгортається + історія) -->
+        <div class="item-card" style="border-left-color: #f1c40f;">
+            <button type="button" class="collapsible-toggle-btn" onclick="toggleTeacherSection('lessonStars')">
+                <span>⭐ Виставити зірки за урок</span>
+                <span id="lessonStarsToggleIcon">▼ Розгорнути</span>
+            </button>
+            <div id="lessonStarsBody" class="collapsible-body hidden">
+                <select id="teacherLessonStudentSelect"></select>
+                <input type="number" id="teacherLessonStarsInput" placeholder="Кількість зірочок (наприклад: 15)" min="1" max="1000">
+                <input type="text" id="teacherLessonReasonInput" placeholder="За що (наприклад: Активність на уроці)">
+                <button type="button" onclick="awardLessonStars()" style="background: #f39c12;">⭐ Нарахувати зірочки за урок</button>
+
+                <h4 style="margin: 16px 0 6px 0;">📋 Журнал виставлених зірочок за урок</h4>
+                <div id="teacherLessonStarsLog"></div>
+            </div>
+        </div>
+
+        <!-- 2. Тести для учнів (згортається/розгортається + кілька варіантів + зірочки) -->
+        <div class="item-card" style="border-left-color: #6c5ce7;">
+            <button type="button" class="collapsible-toggle-btn" onclick="toggleTeacherSection('tests')">
+                <span>🧠 Тести для учнів</span>
+                <span id="testsToggleIcon">▼ Розгорнути</span>
+            </button>
+            <div id="testsBody" class="collapsible-body hidden">
+                <input type="text" id="testQuestionInput" placeholder="Питання тесту...">
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <b style="font-size: 13px;">Варіанти відповіді (від 2 до 8):</b>
+                    <button type="button" onclick="addTestOptionField()" class="small-action-btn" style="background: #0984e3;">+ Варіант</button>
+                </div>
+                <div id="testOptionsContainer"></div>
+
+                <select id="testCorrectIdx"></select>
+                <input type="number" id="testRewardStars" placeholder="Нагорода зірочок за правильну відповідь (наприклад: 20)" value="20" min="0" max="1000">
+                <button type="button" onclick="createTeacherTest()" style="background: #6c5ce7;">➕ Опублікувати тест</button>
+
+                <h4 style="margin: 16px 0 6px 0;">📝 Активні тести та результати учнів</h4>
+                <div id="teacherActiveTestsList"></div>
+            </div>
+        </div>
+
+        <!-- 3. Домашнє завдання -->
+        <h3 style="margin-top: 20px;">📝 Створити завдання</h3>
         <textarea id="teacherTaskInput" placeholder="Введи завдання для учнів..."></textarea>
-        <button onclick="postTeacherTask()">Опублікувати завдання</button>
+        <button type="button" onclick="postTeacherTask()">Опублікувати завдання</button>
 
         <div class="homework-item" style="margin-top: 15px;">
             <b>Поточне завдання:</b>
             <div id="teacherCurrentTaskView" style="margin-top: 5px;">Поки немає завдань від вчителя.</div>
-            <button onclick="toggleDeleteTaskAuth()" style="background: #d63031; margin-top: 10px;">🗑️ Видалити домашку</button>
+            <button type="button" onclick="toggleDeleteTaskAuth()" style="background: #d63031; margin-top: 10px;">🗑️ Видалити домашку</button>
 
             <div id="deleteTaskAuthBox" class="delete-box hidden">
                 <b>Вхід для видалення домашки</b>
@@ -412,11 +848,11 @@
                     <input type="checkbox" id="clearSubmissionsCheckbox" style="width: auto; margin: 0;">
                     Також очистити здані роботи
                 </label>
-                <button onclick="confirmDeleteHomework()" style="background: #c0392b;">Підтвердити видалення</button>
-                <button onclick="toggleDeleteTaskAuth(false)" style="background: #636e72;">Скасувати</button>
+                <button type="button" onclick="confirmDeleteHomework()" style="background: #c0392b;">Підтвердити видалення</button>
+                <button type="button" onclick="toggleDeleteTaskAuth(false)" style="background: #636e72;">Скасувати</button>
             </div>
         </div>
-        
+
         <h3 style="margin-top: 20px;">📥 Здані роботи</h3>
         <div id="teacherSubmissions"></div>
 
@@ -426,10 +862,10 @@
         <h3 style="margin-top: 20px;">💬 Чат учнів</h3>
         <div id="teacherGeneralChatBox" class="chat-box"></div>
         <input type="text" id="teacherChatInput" placeholder="Написати в чат учнів..." onkeydown="if(event.key==='Enter') sendTeacherChatMessage()">
-        <button onclick="sendTeacherChatMessage()">Надіслати в чат</button>
-        <button onclick="clearGeneralChat()" style="background: #636e72; font-size: 13px; padding: 8px;">🧹 Очистити чат</button>
+        <button type="button" onclick="sendTeacherChatMessage()">Надіслати в чат</button>
+        <button type="button" onclick="clearGeneralChat()" style="background: #636e72; font-size: 13px; padding: 8px;">🧹 Очистити чат</button>
 
-        <button onclick="logout()" style="background: #d63031; margin-top: 20px;">Вийти</button>
+        <button type="button" onclick="logout()" style="background: #d63031; margin-top: 20px;">Вийти</button>
         <span class="secret-dot" onclick="triggerEasterEgg()"></span>
     </div>
 
@@ -437,23 +873,49 @@
     <div id="customToast" class="custom-toast hidden"></div>
     <div id="confirmOverlay" class="confirm-overlay hidden">
         <div class="confirm-modal">
-            <p id="confirmMessage" style="margin-top: 0; font-weight: 600; color: #2d3436;"></p>
+            <p id="confirmMessage" style="margin-top: 0; font-weight: 600;"></p>
             <button id="confirmYesBtn" style="background: #d63031;">Підтвердити</button>
             <button id="confirmNoBtn" style="background: #636e72;">Скасувати</button>
         </div>
     </div>
 
-    <!-- Модальне вікно перегляду аватарки учня з рейтингу -->
+    <!-- Модальне вікно детального перегляду профілю учня з рейтингу -->
     <div id="avatarPreviewOverlay" class="confirm-overlay hidden" onclick="if(event.target===this) closeAvatarPreview()">
-        <div class="confirm-modal" style="padding-top: 32px;">
-            <div class="avatar-container">
-                <div id="previewVipCrown" class="vip-crown">👑</div>
-                <div id="previewAvatarBox" class="avatar-box" style="width: 130px; height: 130px; font-size: 50px;">👤</div>
-                <div id="previewVipLabel" class="vip-label">Ти самий найкращий</div>
+        <div class="confirm-modal" style="padding-top: 28px; text-align: left;">
+            <div style="text-align: center;">
+                <div class="avatar-stage">
+                    <div class="avatar-container">
+                        <div id="previewWings" class="avatar-wings hidden"></div>
+                        <div id="previewHat" class="avatar-hat hidden"></div>
+                        <div id="previewAvatarBox" class="avatar-box" style="width: 115px; height: 115px; font-size: 46px;">👤</div>
+                        <div id="previewCustomLabel" class="vip-label hidden"></div>
+                    </div>
+                </div>
+                <h3 id="previewStudentName" style="margin: 10px 0 4px 0;"></h3>
+                <p id="previewStudentStars" style="margin: 0 0 12px 0; font-weight: bold; color: #f39c12; font-size: 16px;"></p>
             </div>
-            <h3 id="previewStudentName" style="margin: 18px 0 6px 0; color: #2d3436;"></h3>
-            <p id="previewStudentStars" style="margin: 0 0 16px 0; color: #636e72; font-weight: 600;"></p>
-            <button onclick="closeAvatarPreview()" style="background: #0984e3;">Закрити</button>
+
+            <div class="item-card">
+                <b>🎒 Куплені рамки:</b>
+                <div id="previewOwnedFrames" style="margin-top: 5px;"></div>
+            </div>
+
+            <div class="item-card">
+                <b>🎨 Створені власні рамки:</b>
+                <div id="previewCreatedFrames" style="margin-top: 5px;"></div>
+            </div>
+
+            <div class="item-card">
+                <b>🎖️ Досягнення:</b>
+                <div id="previewAchievements" style="margin-top: 5px;"></div>
+            </div>
+
+            <div class="item-card">
+                <b>🎁 Отримані подарунки:</b>
+                <div id="previewGiftsList" style="margin-top: 5px; max-height: 140px; overflow-y: auto;"></div>
+            </div>
+
+            <button onclick="closeAvatarPreview()" style="background: #0984e3; margin-top: 14px;">Закрити</button>
         </div>
     </div>
 
@@ -465,13 +927,142 @@
     let currentUser = "";
     let toastTimer = null;
 
-    // Початковий стан бази даних (без тестових акаунтів)
+    // Каталог стандартних рамок для магазину
+    const SHOP_FRAMES = [
+        { id: 'vip', name: '👑 VIP-рамка', price: 1000, borderClass: 'border-vip', hat: '👑', label: 'Ти самий найкращий', desc: 'Корона + золоте сяйво + титул' },
+        { id: 'gta6', name: '🎮 Рамка з кепкою GTA 6', price: 650, borderClass: 'border-gta6', hat: 'gta6', label: 'VICE CITY', desc: 'Неоновий вайб + кепка GTA 6' },
+        { id: 'bat', name: '🦇 Рамка Кажана', price: 450, borderClass: 'border-bat', hat: '🦇', wings: '🦇', desc: 'Нічна рамка зі шляпою та крилами кажана' },
+        { id: 'paris', name: '🥐 Паризька шляпа', price: 350, borderClass: 'border-paris', hat: '🥐', label: 'Bonjour!', desc: 'Елегантна рожева рамка з паризьким беретом' },
+        { id: 'space', name: '🌌 Космічна рамка', price: 500, borderClass: 'border-space', desc: 'Галактичний градієнт' },
+        { id: 'diamond', name: '💎 Діамантова рамка', price: 400, borderClass: 'border-diamond', desc: 'Кришталеве сяйво' },
+        { id: 'neon', name: '💚 Неонова рамка', price: 300, borderClass: 'border-neon', desc: 'Яскравий зелений неон' },
+        { id: 'ice', name: '🧊 Крижана рамка', price: 200, borderClass: 'border-ice', desc: 'Морозний ефект' },
+        { id: 'lightning', name: '⚡ Блискавка', price: 150, borderClass: 'border-lightning', desc: 'Електричний заряд' },
+        { id: 'fire', name: '🔥 Вогняна рамка', price: 100, borderClass: 'border-fire', desc: 'Палаючий контур' }
+    ];
+
+    // Ексклюзивна рамка з Колеса Фортуни
+    const FORTUNE_EXCLUSIVE_FRAME = {
+        id: 'fortune_jackpot',
+        name: '🎰 Джекпот Фортуни',
+        price: 0,
+        borderClass: 'border-fortune',
+        hat: '🎰',
+        wings: '🪽',
+        label: 'ЩАСЛИВЧИК',
+        desc: 'Рідкісна рамка з Колеса Фортуни'
+    };
+
+    // Каталог подарунків
+    const TG_GIFTS = [
+        { id: 'teddy', icon: '🧸', name: 'Плюшевий ведмедик', price: 25, bonusStars: 10 },
+        { id: 'rose', icon: '🌹', name: 'Чарівна троянда', price: 50, bonusStars: 20 },
+        { id: 'cake', icon: '🎂', name: 'Святковий торт', price: 100, bonusStars: 45 },
+        { id: 'rocket', icon: '🚀', name: 'Космічна ракета', price: 200, bonusStars: 100 },
+        { id: 'diamond_gift', icon: '💎', name: 'Діамант', price: 350, bonusStars: 180 },
+        { id: 'crown_gift', icon: '👑', name: 'Золота корона', price: 500, bonusStars: 260 }
+    ];
+
+    // Сектори Колеса Фортуни
+    const WHEEL_SEGMENTS = [
+        { label: '+20 ⭐', color: '#00b894', type: 'stars', value: 20 },
+        { label: 'Нічого 😅', color: '#636e72', type: 'nothing', value: 0 },
+        { label: '+1 Спін 🎟️', color: '#0984e3', type: 'spin', value: 1 },
+        { label: '-15 ⭐', color: '#d63031', type: 'lose', value: 15 },
+        { label: '+50 ⭐', color: '#f39c12', type: 'stars', value: 50 },
+        { label: '+2 Спіни 🎉', color: '#6c5ce7', type: 'spin', value: 2 },
+        { label: '-30 ⭐', color: '#e17055', type: 'lose', value: 30 },
+        { label: 'РАМКА 🎰', color: '#e84393', type: 'frame', value: 1 }
+    ];
+    let currentWheelRotation = 0;
+    let isWheelSpinning = false;
+
+    // Початковий стан бази даних
     let db = {
         currentTask: DEFAULT_TASK_TEXT,
         students: {},
         submissions: [],
-        generalChat: []
+        generalChat: [],
+        tests: [],
+        lessonStarLogs: []
     };
+
+    // Стан розгортання секцій у кабінеті вчителя та динамічних варіантів тесту
+    const teacherSectionsOpen = {
+        lessonStars: false,
+        tests: false
+    };
+    let testDraftOptions = ["", "", "", ""];
+
+    // Перемикання темної та світлої теми 🌓
+    function initTheme() {
+        try {
+            const saved = localStorage.getItem('school_theme');
+            if (saved === 'dark') {
+                document.body.classList.add('dark-mode');
+            }
+        } catch (e) {}
+    }
+    function toggleTheme() {
+        document.body.classList.toggle('dark-mode');
+        try {
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('school_theme', isDark ? 'dark' : 'light');
+        } catch (e) {}
+    }
+    initTheme();
+
+    // Емодзі-шпалери на задній фон
+    function renderEmojiWallpaper(emojiStr) {
+        const layer = document.getElementById('emojiWallpaperLayer');
+        if (!layer) return;
+        layer.innerHTML = '';
+        const chars = Array.from((emojiStr || '').trim()).filter(c => c.trim() !== '');
+        if (chars.length === 0) return;
+
+        const rows = 7;
+        const cols = 7;
+        let idx = 0;
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                const em = chars[idx % chars.length];
+                idx++;
+                const span = document.createElement('span');
+                span.className = 'wallpaper-emoji';
+                span.textContent = em;
+                const offsetX = (r % 2 === 0) ? 7 : 13;
+                const left = (c * (100 / cols)) + offsetX;
+                const top = (r * (100 / rows)) + 7;
+                const rot = ((r * 17 + c * 29) % 50) - 25;
+                const size = 22 + ((r + c) % 3) * 6;
+                span.style.left = `${left}%`;
+                span.style.top = `${top}%`;
+                span.style.transform = `translate(-50%, -50%) rotate(${rot}deg)`;
+                span.style.fontSize = `${size}px`;
+                layer.appendChild(span);
+            }
+        }
+    }
+
+    async function saveEmojiWallpaper() {
+        if (!currentUser || !db.students[currentUser]) return;
+        const val = document.getElementById('emojiWallpaperInput').value.trim();
+        await loadFromCloud();
+        db.students[currentUser].wallpaperEmojis = val;
+        await saveToCloud();
+        renderEmojiWallpaper(val);
+        showMessage("Фон зі смайликами оновлено!");
+    }
+
+    async function clearEmojiWallpaper() {
+        if (!currentUser || !db.students[currentUser]) return;
+        await loadFromCloud();
+        db.students[currentUser].wallpaperEmojis = '';
+        await saveToCloud();
+        document.getElementById('emojiWallpaperInput').value = '';
+        renderEmojiWallpaper('');
+        showMessage("Фон очищено!");
+    }
 
     // Показ повідомлення замість стандартного alert()
     function showMessage(text) {
@@ -485,7 +1076,7 @@
         }, 3200);
     }
 
-    // Діалог підтвердження дії замість стандартного confirm()
+    // Діалог підтвердження замість стандартного confirm()
     function showConfirm(text) {
         return new Promise((resolve) => {
             const overlay = document.getElementById('confirmOverlay');
@@ -508,7 +1099,26 @@
         });
     }
 
-    // Завантаження даних з Firebase Realtime Database
+    // Нормалізація структури учня
+    function normalizeStudent(st) {
+        if (!st) return;
+        if (typeof st.stars !== 'number') st.stars = 0;
+        if (!Array.isArray(st.ownedBorders)) {
+            st.ownedBorders = [];
+            if (st.border && st.border !== 'none') {
+                st.ownedBorders.push(st.border);
+            }
+        }
+        if (!Array.isArray(st.customFrames)) st.customFrames = [];
+        if (!Array.isArray(st.gifts)) st.gifts = [];
+        if (!Array.isArray(st.completedTests)) st.completedTests = [];
+        if (typeof st.tasksCompleted !== 'number') st.tasksCompleted = 0;
+        if (typeof st.freeSpins !== 'number') st.freeSpins = 0;
+        if (typeof st.wallpaperEmojis !== 'string') st.wallpaperEmojis = '';
+        if (!st.border) st.border = 'none';
+    }
+
+    // Завантаження даних з Firebase (з безпечним локальним резервом)
     async function loadFromCloud() {
         try {
             let res = await fetch(DB_URL);
@@ -518,15 +1128,20 @@
                     currentTask: data.currentTask || DEFAULT_TASK_TEXT,
                     students: data.students || {},
                     submissions: Array.isArray(data.submissions) ? data.submissions : [],
-                    generalChat: Array.isArray(data.generalChat) ? data.generalChat : []
+                    generalChat: Array.isArray(data.generalChat) ? data.generalChat : [],
+                    tests: Array.isArray(data.tests) ? data.tests : [],
+                    lessonStarLogs: Array.isArray(data.lessonStarLogs) ? data.lessonStarLogs : []
                 };
+                Object.values(db.students).forEach(normalizeStudent);
             }
         } catch (error) {
-            console.error("Помилка завантаження з Firebase:", error);
+            if (!Array.isArray(db.lessonStarLogs)) db.lessonStarLogs = [];
+            if (!Array.isArray(db.tests)) db.tests = [];
+            Object.values(db.students).forEach(normalizeStudent);
         }
     }
 
-    // Збереження даних у Firebase Realtime Database
+    // Збереження даних у Firebase
     async function saveToCloud() {
         try {
             await fetch(DB_URL, {
@@ -535,7 +1150,7 @@
                 body: JSON.stringify(db)
             });
         } catch (error) {
-            console.error("Помилка збереження в Firebase:", error);
+            // Резервне збереження в пам'яті сторінки
         }
     }
 
@@ -564,7 +1179,6 @@
         btn.innerText = "Завантаження...";
 
         await loadFromCloud();
-
         if (!db.students) db.students = {};
 
         if (db.students[name]) {
@@ -574,10 +1188,18 @@
                 btn.innerText = "Увійти / Зареєструватися";
                 return;
             }
+            normalizeStudent(db.students[name]);
         } else {
             db.students[name] = {
                 stars: 0,
                 border: 'none',
+                ownedBorders: [],
+                customFrames: [],
+                gifts: [],
+                completedTests: [],
+                tasksCompleted: 0,
+                freeSpins: 0,
+                wallpaperEmojis: '',
                 email: email,
                 password: password,
                 avatar: '',
@@ -585,7 +1207,7 @@
             };
             await saveToCloud();
         }
-        
+
         btn.disabled = false;
         btn.innerText = "Увійти / Зареєструватися";
         currentUser = name;
@@ -593,15 +1215,14 @@
         startStudentSession();
     }
 
-    // Відкриття інтерфейсу учня
     function startStudentSession() {
         document.getElementById('welcomeScreen').classList.add('hidden');
         document.getElementById('studentContainer').classList.remove('hidden');
+        drawFortuneWheel();
         updateStudentUI();
         switchTab('profile');
     }
 
-    // Вхід вчителя
     async function loginAsTeacher() {
         let pass = document.getElementById('loginPass').value.trim();
         if (pass === teacherPassword && pass !== "") {
@@ -615,10 +1236,10 @@
         }
     }
 
-    // Вихід з акаунту
     function logout() {
         currentUser = "";
         secretTapCount = 0;
+        renderEmojiWallpaper('');
         toggleDeleteTaskAuth(false);
         document.getElementById('studentContainer').classList.add('hidden');
         document.getElementById('teacherCard').classList.add('hidden');
@@ -629,7 +1250,6 @@
         document.getElementById('loginPass').value = "";
     }
 
-    // Відкриття/закриття випадаючого меню учня
     function toggleMenu() {
         let menu = document.getElementById('menuDropdown');
         menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex';
@@ -638,178 +1258,242 @@
     // Перемикання вкладок у кабінеті учня
     async function switchTab(tabName) {
         await loadFromCloud();
-        document.getElementById('tabProfile').classList.add('hidden');
-        document.getElementById('tabLeaderboard').classList.add('hidden');
-        document.getElementById('tabHomework').classList.add('hidden');
+        const tabs = ['tabProfile', 'tabShop', 'tabWheel', 'tabAchievements', 'tabGifts', 'tabLeaderboard', 'tabHomework'];
+        tabs.forEach(id => document.getElementById(id).classList.add('hidden'));
 
         if (tabName === 'profile') {
             document.getElementById('tabProfile').classList.remove('hidden');
             updateStudentUI();
-        }
-        if (tabName === 'leaderboard') {
+        } else if (tabName === 'shop') {
+            document.getElementById('tabShop').classList.remove('hidden');
+            renderShop();
+        } else if (tabName === 'wheel') {
+            document.getElementById('tabWheel').classList.remove('hidden');
+            drawFortuneWheel();
+            updateWheelUI();
+        } else if (tabName === 'achievements') {
+            document.getElementById('tabAchievements').classList.remove('hidden');
+            renderAchievementsTab();
+        } else if (tabName === 'gifts') {
+            document.getElementById('tabGifts').classList.remove('hidden');
+            renderGiftsTab();
+        } else if (tabName === 'leaderboard') {
             document.getElementById('tabLeaderboard').classList.remove('hidden');
             renderLeaderboard();
-        }
-        if (tabName === 'homework') {
+        } else if (tabName === 'homework') {
             document.getElementById('tabHomework').classList.remove('hidden');
-            renderStudentChat();
             updateStudentUI();
+            renderStudentTests();
         }
         document.getElementById('menuDropdown').style.display = 'none';
     }
 
-    // Публікація домашнього завдання вчителем
-    async function postTeacherTask() {
-        let text = document.getElementById('teacherTaskInput').value.trim();
-        if (text) {
-            await loadFromCloud();
-            db.currentTask = text;
-            db.submissions = []; 
-            await saveToCloud();
-            showMessage("Завдання опубліковано для всього класу!");
-            document.getElementById('teacherTaskInput').value = "";
-            renderTeacherPanel();
+    // Відображення рамок, шляп, крил та тексту
+    function getFrameConfig(student, borderId) {
+        if (!borderId || borderId === 'none') return null;
+        if (borderId === FORTUNE_EXCLUSIVE_FRAME.id) return FORTUNE_EXCLUSIVE_FRAME;
+        const std = SHOP_FRAMES.find(f => f.id === borderId);
+        if (std) return std;
+        if (student && Array.isArray(student.customFrames)) {
+            const custom = student.customFrames.find(cf => cf.id === borderId);
+            if (custom) return { ...custom, isCustom: true };
+        }
+        return null;
+    }
+
+    function renderAvatarDecorations(student, borderId, elements) {
+        const { box, hatEl, wingsEl, labelEl } = elements;
+        box.className = 'avatar-box';
+        box.style.border = '';
+        box.style.boxShadow = '';
+        hatEl.className = 'avatar-hat hidden';
+        hatEl.innerText = '';
+        wingsEl.className = 'avatar-wings hidden';
+        wingsEl.innerHTML = '';
+        labelEl.className = 'vip-label hidden';
+        labelEl.innerText = '';
+
+        const cfg = getFrameConfig(student, borderId);
+        if (!cfg) return;
+
+        if (cfg.isCustom) {
+            box.style.border = `4px solid ${cfg.color || '#0984e3'}`;
+            if (cfg.glow) {
+                box.style.boxShadow = `0 0 18px ${cfg.color}, inset 0 0 8px ${cfg.color}`;
+            }
+        } else if (cfg.borderClass) {
+            box.classList.add(cfg.borderClass);
+        }
+
+        if (cfg.hat && cfg.hat !== 'none') {
+            hatEl.classList.remove('hidden');
+            if (cfg.hat === 'gta6') {
+                hatEl.classList.add('hat-gta6');
+                hatEl.innerText = 'GTA 6';
+            } else {
+                hatEl.innerText = cfg.hat;
+            }
+        }
+
+        if (cfg.wings && cfg.wings !== 'none') {
+            wingsEl.classList.remove('hidden');
+            wingsEl.innerHTML = `<span>${cfg.wings}</span><span>${cfg.wings}</span>`;
+        }
+
+        if (cfg.label) {
+            labelEl.classList.remove('hidden');
+            labelEl.innerText = cfg.label;
         }
     }
 
-    // Показ/приховування форми входу для видалення домашки
-    function toggleDeleteTaskAuth(forceState) {
-        const box = document.getElementById('deleteTaskAuthBox');
-        const passInput = document.getElementById('deleteTaskPassInput');
-        const open = typeof forceState === 'boolean' ? forceState : box.classList.contains('hidden');
-
-        if (open) {
-            box.classList.remove('hidden');
-            passInput.value = "";
-            passInput.focus();
-        } else {
-            box.classList.add('hidden');
-            passInput.value = "";
-        }
-    }
-
-    // Підтвердження та видалення домашки за паролем
-    async function confirmDeleteHomework() {
-        const enteredPass = document.getElementById('deleteTaskPassInput').value.trim();
-        const clearSubs = document.getElementById('clearSubmissionsCheckbox').checked;
-
-        if (enteredPass !== teacherPassword) {
-            showMessage("Невірний пароль! Видалення домашки скасовано.");
-            return;
-        }
-
-        await loadFromCloud();
-        db.currentTask = DEFAULT_TASK_TEXT;
-        if (clearSubs) {
-            db.submissions = [];
-        }
-        await saveToCloud();
-
-        toggleDeleteTaskAuth(false);
-        document.getElementById('clearSubmissionsCheckbox').checked = false;
-        renderTeacherPanel();
-        showMessage("Домашнє завдання видалено!");
-    }
-
-    // Здача виконаного завдання учнем
-    async function submitDone() {
-        await loadFromCloud();
-        if (db.currentTask === DEFAULT_TASK_TEXT) {
-            showMessage("Зараз немає активного домашнього завдання!");
-            return;
-        }
-        if (!db.submissions.some(sub => sub.student === currentUser)) {
-            db.submissions.push({ student: currentUser, task: db.currentTask });
-            await saveToCloud();
-            showMessage("Роботу надіслано вчителю!");
-        } else {
-            showMessage("Ви вже надіслали роботу!");
-        }
-    }
-
-    // Надсилання повідомлення у спільний чат учнів
-    async function sendStudentMessage() {
-        let text = document.getElementById('studentChatInput').value.trim();
-        if (!text) return;
-        await loadFromCloud();
-        if (!Array.isArray(db.generalChat)) db.generalChat = [];
-        db.generalChat.push({ sender: currentUser, text: text });
-        await saveToCloud();
-        document.getElementById('studentChatInput').value = "";
-        renderStudentChat();
-    }
-
-    // Оновлення спільного чату
-    async function refreshChat() {
-        await loadFromCloud();
-        renderStudentChat();
-    }
-
-    // Відображення повідомлень спільного чату
-    function renderStudentChat() {
-        let chatBox = document.getElementById('studentChatBox');
-        let messages = db.generalChat || [];
-        chatBox.innerHTML = messages.map(m => `<b>${escapeHtml(m.sender)}:</b> ${escapeHtml(m.text)}`).join('<br>') || "Повідомлень поки немає. Напишіть першим!";
-        chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
-    // Оновлення інтерфейсу учня
+    // Оновлення інтерфейсу профілю учня
     function updateStudentUI() {
         if (!currentUser || !db.students || !db.students[currentUser]) return;
-        document.getElementById('studentGreeting').innerText = `Привіт, ${currentUser}!`;
-        document.getElementById('studentStars').innerText = db.students[currentUser].stars || 0;
-        document.getElementById('studentTaskView').innerText = db.currentTask || DEFAULT_TASK_TEXT;
-        
-        let av = document.getElementById('studentAvatar');
-        let avatarData = db.students[currentUser].avatar;
-        av.innerHTML = avatarData ? `<img src="${avatarData}" alt="Avatar" onerror="this.remove(); this.parentElement.textContent='👤';">` : `👤`;
+        const st = db.students[currentUser];
+        normalizeStudent(st);
 
-        applyBorderClass(db.students[currentUser].border || 'none');
+        document.getElementById('studentGreeting').innerText = `Привіт, ${currentUser}!`;
+        document.getElementById('studentStars').innerText = st.stars || 0;
+        document.getElementById('studentTaskView').innerText = db.currentTask || DEFAULT_TASK_TEXT;
+        document.getElementById('emojiWallpaperInput').value = st.wallpaperEmojis || '';
+        renderEmojiWallpaper(st.wallpaperEmojis || '');
+
+        let av = document.getElementById('studentAvatar');
+        av.innerHTML = st.avatar ? `<img src="${st.avatar}" alt="Avatar" onerror="this.remove(); this.parentElement.textContent='👤';">` : `👤`;
+
+        renderAvatarDecorations(st, st.border, {
+            box: av,
+            hatEl: document.getElementById('studentHat'),
+            wingsEl: document.getElementById('studentWings'),
+            labelEl: document.getElementById('studentCustomLabel')
+        });
+
+        renderOwnedFramesList();
         renderStudentChat();
     }
 
-    // Застосування вибраної рамки до аватара
-    function applyBorderClass(borderType) {
-        let av = document.getElementById('studentAvatar');
-        let crown = document.getElementById('vipCrown');
-        let label = document.getElementById('vipLabel');
-        
-        av.className = "avatar-box"; 
-        crown.style.display = 'none';
-        label.style.display = 'none';
-        
-        if (borderType === 'fire') av.classList.add('border-fire');
-        else if (borderType === 'neon') av.classList.add('border-neon');
-        else if (borderType === 'space') av.classList.add('border-space');
-        else if (borderType === 'lightning') av.classList.add('border-lightning');
-        else if (borderType === 'ice') av.classList.add('border-ice');
-        else if (borderType === 'diamond') av.classList.add('border-diamond');
-        else if (borderType === 'vip') {
-            av.classList.add('border-vip');
-            crown.style.display = 'block';
-            label.style.display = 'block';
+    // Розділ «Куплені та створені рамки» у профілі
+    function renderOwnedFramesList() {
+        const container = document.getElementById('ownedFramesList');
+        const st = db.students[currentUser];
+        if (!st) return;
+
+        const allOwnedIds = [...new Set([...(st.ownedBorders || []), ...(st.customFrames || []).map(c => c.id)])];
+
+        if (allOwnedIds.length === 0) {
+            container.innerHTML = `<p style="font-size: 13px; color: var(--text-muted); margin: 4px 0;">У тебе поки немає куплених рамок. Заглянь у <b>Магазин 🏪</b>!</p>`;
+            return;
         }
+
+        container.innerHTML = allOwnedIds.map(id => {
+            const cfg = getFrameConfig(st, id);
+            if (!cfg) return '';
+            const isEquipped = st.border === id;
+            const title = cfg.isCustom ? `🎨 ${escapeHtml(cfg.name)}` : escapeHtml(cfg.name);
+
+            return `
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px; margin-top: 6px; border-radius: 8px; background: var(--card-bg); border: 1px solid var(--border-color);">
+                    <div style="font-size: 14px;">
+                        <b>${title}</b> ${isEquipped ? '<span style="color:#00b894; font-size:12px;">(Одягнено)</span>' : ''}
+                    </div>
+                    <div style="display: flex; gap: 6px;">
+                        ${isEquipped
+                            ? `<button onclick="unequipFrame()" style="width:auto; padding:6px 12px; font-size:12px; background:#d63031; margin:0;">Зняти</button>`
+                            : `<button onclick="equipOwnedFrame('${escapeJs(id)}')" style="width:auto; padding:6px 12px; font-size:12px; background:#00b894; margin:0;">Одягти</button>`
+                        }
+                    </div>
+                </div>
+            `;
+        }).join('');
     }
 
-    // Попередній перегляд рамки
-    function previewBorder(borderType) {
-        applyBorderClass(borderType);
-    }
-
-    // Повернення купленої рамки
-    function applySavedBorder() {
+    async function equipOwnedFrame(frameId) {
         if (!currentUser || !db.students[currentUser]) return;
-        applyBorderClass(db.students[currentUser].border || 'none');
+        await loadFromCloud();
+        const st = db.students[currentUser];
+        st.border = frameId;
+        await saveToCloud();
+        updateStudentUI();
+        showMessage("Рамку одягнено безкоштовно!");
     }
 
-    // Купівля рамки за зірочки
+    async function unequipFrame() {
+        if (!currentUser || !db.students[currentUser]) return;
+        await loadFromCloud();
+        const st = db.students[currentUser];
+        st.border = 'none';
+        await saveToCloud();
+        updateStudentUI();
+        showMessage("Рамку знято!");
+    }
+
+    // Магазин та Конструктор власної рамки
+    function showShopSubtab(sub) {
+        document.getElementById('shopCatalogSubtab').classList.toggle('hidden', sub !== 'catalog');
+        document.getElementById('shopCreatorSubtab').classList.toggle('hidden', sub !== 'creator');
+        if (sub === 'creator') updateCreatorPreview();
+    }
+
+    function renderShop() {
+        if (!currentUser || !db.students[currentUser]) return;
+        const st = db.students[currentUser];
+        document.getElementById('shopStarsBalance').innerText = st.stars || 0;
+
+        const list = document.getElementById('shopItemsList');
+        list.innerHTML = SHOP_FRAMES.map(f => {
+            const isOwned = (st.ownedBorders || []).includes(f.id);
+            const isEquipped = st.border === f.id;
+            let actionBtn = '';
+
+            if (isEquipped) {
+                actionBtn = `<button onclick="unequipFrame(); renderShop();" style="background: #636e72;">✅ Одягнено (Зняти)</button>`;
+            } else if (isOwned) {
+                actionBtn = `<button onclick="equipOwnedFrame('${f.id}'); renderShop();" style="background: #00b894;">🎒 Куплено — Одягти безкоштовно</button>`;
+            } else {
+                actionBtn = `<button onclick="buyBorder('${f.id}', ${f.price})" style="background: #0984e3;">Купити за ${f.price} ⭐</button>`;
+            }
+
+            return `
+                <div class="item-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <b>${f.name}</b>
+                        <span style="font-weight:bold; color:#f39c12;">${f.price} ⭐</span>
+                    </div>
+                    <p style="font-size:12px; color:var(--text-muted); margin:4px 0 8px 0;">${f.desc}</p>
+                    <div class="btn-row">
+                        <button onclick="previewShopFrame('${f.id}')" style="background: #6c5ce7;">👀 Приміряти</button>
+                        ${actionBtn}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function previewShopFrame(borderId) {
+        const st = db.students[currentUser];
+        switchTab('profile').then(() => {
+            renderAvatarDecorations(st, borderId, {
+                box: document.getElementById('studentAvatar'),
+                hatEl: document.getElementById('studentHat'),
+                wingsEl: document.getElementById('studentWings'),
+                labelEl: document.getElementById('studentCustomLabel')
+            });
+            showMessage("Примірка рамки! Натисни «Зняти рамку» або обери куплену.");
+        });
+    }
+
     async function buyBorder(borderType, price) {
         if (!currentUser || !db.students[currentUser]) return;
         await loadFromCloud();
         const student = db.students[currentUser];
+        normalizeStudent(student);
 
-        if (student.border === borderType) {
-            showMessage("Ця рамка вже встановлена!");
+        if (student.ownedBorders.includes(borderType)) {
+            student.border = borderType;
+            await saveToCloud();
+            updateStudentUI();
+            renderShop();
+            showMessage("Ця рамка вже куплена! Одягнено безкоштовно.");
             return;
         }
         if ((student.stars || 0) < price) {
@@ -818,10 +1502,358 @@
         }
 
         student.stars -= price;
+        student.ownedBorders.push(borderType);
         student.border = borderType;
         await saveToCloud();
         updateStudentUI();
-        showMessage("Рамку куплено та встановлено!");
+        renderShop();
+        showMessage("Рамку куплено! Вона додана у «Куплені рамки».");
+    }
+
+    function getCreatorData() {
+        const color = document.getElementById('customFrameColor').value;
+        const glow = document.getElementById('customFrameGlow').checked;
+        const [hatVal, hatPrice] = document.getElementById('customFrameHat').value.split('|');
+        const [wingsVal, wingsPrice] = document.getElementById('customFrameWings').value.split('|');
+        const label = document.getElementById('customFrameText').value.trim();
+
+        const basePrice = 50;
+        const glowPrice = glow ? 30 : 0;
+        const labelPrice = label ? 70 : 0;
+        const total = basePrice + glowPrice + Number(hatPrice) + Number(wingsPrice) + labelPrice;
+
+        return { color, glow, hat: hatVal, wings: wingsVal, label, total };
+    }
+
+    function updateCreatorPreview() {
+        const data = getCreatorData();
+        document.getElementById('customFrameTotalPrice').innerText = data.total;
+
+        const fakeCustom = {
+            isCustom: true,
+            color: data.color,
+            glow: data.glow,
+            hat: data.hat,
+            wings: data.wings,
+            label: data.label
+        };
+
+        renderAvatarDecorations({ customFrames: [{ id: 'temp', ...fakeCustom }] }, 'temp', {
+            box: document.getElementById('creatorPreviewAvatar'),
+            hatEl: document.getElementById('creatorPreviewHat'),
+            wingsEl: document.getElementById('creatorPreviewWings'),
+            labelEl: document.getElementById('creatorPreviewText')
+        });
+    }
+
+    async function buyCustomFrame() {
+        if (!currentUser || !db.students[currentUser]) return;
+        const nameInput = document.getElementById('customFrameName').value.trim();
+        const frameName = nameInput || `Кастом #${Date.now().toString().slice(-4)}`;
+        const data = getCreatorData();
+
+        await loadFromCloud();
+        const st = db.students[currentUser];
+        normalizeStudent(st);
+
+        if (st.stars < data.total) {
+            showMessage(`Недостатньо зірочок! Потрібно ${data.total} ⭐.`);
+            return;
+        }
+
+        const newId = 'custom_' + Date.now();
+        const newFrame = {
+            id: newId,
+            name: frameName,
+            color: data.color,
+            glow: data.glow,
+            hat: data.hat,
+            wings: data.wings,
+            label: data.label,
+            price: data.total
+        };
+
+        st.stars -= data.total;
+        st.customFrames.push(newFrame);
+        st.ownedBorders.push(newId);
+        st.border = newId;
+
+        await saveToCloud();
+        document.getElementById('customFrameName').value = '';
+        document.getElementById('customFrameText').value = '';
+        updateStudentUI();
+        renderShop();
+        showMessage(`Власну рамку «${frameName}» створено та одягнено!`);
+    }
+
+    // Колесо фортуни 🎡
+    function drawFortuneWheel() {
+        const canvas = document.getElementById('fortuneWheelCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const num = WHEEL_SEGMENTS.length;
+        const arc = (2 * Math.PI) / num;
+        const cx = 125, cy = 125, radius = 120;
+
+        ctx.clearRect(0, 0, 250, 250);
+
+        for (let i = 0; i < num; i++) {
+            const angle = i * arc - Math.PI / 2;
+            ctx.beginPath();
+            ctx.fillStyle = WHEEL_SEGMENTS[i].color;
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, radius, angle, angle + arc);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(angle + arc / 2);
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 12px Segoe UI, sans-serif';
+            ctx.fillText(WHEEL_SEGMENTS[i].label, radius - 12, 4);
+            ctx.restore();
+        }
+    }
+
+    function updateWheelUI() {
+        if (!currentUser || !db.students[currentUser]) return;
+        const st = db.students[currentUser];
+        const spins = st.freeSpins || 0;
+        document.getElementById('wheelStarsBalance').innerText = st.stars || 0;
+        document.getElementById('wheelFreeSpins').innerText = spins;
+        document.getElementById('wheelBonusSpinsWrap').classList.toggle('hidden', spins <= 0);
+        const btn = document.getElementById('spinWheelBtn');
+        btn.innerText = (spins > 0)
+            ? `🎡 Крутити бонусним спіном (залишилось: ${spins})`
+            : `🎡 Крутити колесо (30 ⭐)`;
+    }
+
+    async function spinFortuneWheel() {
+        if (isWheelSpinning || !currentUser || !db.students[currentUser]) return;
+        await loadFromCloud();
+        const st = db.students[currentUser];
+        normalizeStudent(st);
+
+        if (st.freeSpins > 0) {
+            st.freeSpins -= 1;
+        } else if (st.stars >= 30) {
+            st.stars -= 30;
+        } else {
+            showMessage("Недостатньо зірочок для обертання (потрібно 30 ⭐)!");
+            return;
+        }
+
+        isWheelSpinning = true;
+        document.getElementById('spinWheelBtn').disabled = true;
+        document.getElementById('wheelResultText').innerText = "Крутимо колесо... 🍀";
+
+        const weights = [22, 20, 16, 14, 10, 8, 6, 4];
+        const totalWeight = weights.reduce((a, b) => a + b, 0);
+        let rnd = Math.random() * totalWeight;
+        let chosenIdx = 0;
+        for (let i = 0; i < weights.length; i++) {
+            if (rnd < weights[i]) {
+                chosenIdx = i;
+                break;
+            }
+            rnd -= weights[i];
+        }
+
+        const segAngle = 360 / WHEEL_SEGMENTS.length;
+        const targetCenter = chosenIdx * segAngle + segAngle / 2;
+        const extraSpins = 360 * 6;
+        const finalAngle = extraSpins + (360 - targetCenter);
+        currentWheelRotation += finalAngle - (currentWheelRotation % 360);
+
+        const canvas = document.getElementById('fortuneWheelCanvas');
+        canvas.style.transform = `rotate(${currentWheelRotation}deg)`;
+
+        setTimeout(async () => {
+            const prize = WHEEL_SEGMENTS[chosenIdx];
+            let msg = "";
+
+            if (prize.type === 'stars') {
+                st.stars += prize.value;
+                msg = `🎉 Вітаємо! Ви виграли +${prize.value} ⭐!`;
+            } else if (prize.type === 'nothing') {
+                msg = `😅 Випало «Нічого». Спробуй ще раз!`;
+            } else if (prize.type === 'spin') {
+                st.freeSpins += prize.value;
+                msg = `🎟️ Супер! Ви отримали +${prize.value} безкоштовних спін(и)!`;
+            } else if (prize.type === 'lose') {
+                const lost = Math.min(st.stars, prize.value);
+                st.stars -= lost;
+                msg = `💥 Ой! Ви втратили ${lost} ⭐!`;
+            } else if (prize.type === 'frame') {
+                if (!st.ownedBorders.includes(FORTUNE_EXCLUSIVE_FRAME.id)) {
+                    st.ownedBorders.push(FORTUNE_EXCLUSIVE_FRAME.id);
+                    st.border = FORTUNE_EXCLUSIVE_FRAME.id;
+                    msg = `🎰 ДЖЕКПОТ! Ви вибили рідкісну рамку «Джекпот Фортуни»!`;
+                } else {
+                    st.stars += 150;
+                    msg = `🎰 Випала рамка (вона вже є), тому ви отримали +150 ⭐!`;
+                }
+            }
+
+            await saveToCloud();
+            isWheelSpinning = false;
+            document.getElementById('spinWheelBtn').disabled = false;
+            document.getElementById('wheelResultText').innerText = msg;
+            updateWheelUI();
+            updateStudentUI();
+            showMessage(msg);
+        }, 4300);
+    }
+
+    // Досягнення 🎖️ (не впливають на рейтинг)
+    function computeStudentAchievements(studentName) {
+        const st = db.students[studentName];
+        if (!st) return [];
+        normalizeStudent(st);
+
+        const sorted = Object.entries(db.students || {})
+            .map(([n, info]) => ({ name: n, stars: info.stars || 0 }))
+            .sort((a, b) => b.stars - a.stars);
+        const isFirstPlace = sorted.length > 0 && sorted[0].name === studentName && sorted[0].stars > 0;
+
+        return [
+            {
+                id: 'stars_1000',
+                icon: '🌟',
+                title: 'Магнат зірочок',
+                desc: 'Накопичити позначку в 1000 зірочок',
+                unlocked: (st.stars || 0) >= 1000
+            },
+            {
+                id: 'tasks_10',
+                icon: '📚',
+                title: 'Відмінник школи',
+                desc: 'Виконати 10 завдань або тестів',
+                unlocked: (st.tasksCompleted || 0) >= 10
+            },
+            {
+                id: 'rank_1',
+                icon: '🏆',
+                title: 'Король таблиці лідерів',
+                desc: 'Посісти 1 місце в рейтингу учнів',
+                unlocked: isFirstPlace
+            },
+            {
+                id: 'collector',
+                icon: '🎨',
+                title: 'Колекціонер стилю',
+                desc: 'Купити або створити щонайменше 3 рамки',
+                unlocked: (st.ownedBorders || []).length >= 3
+            },
+            {
+                id: 'generous_heart',
+                icon: '🎁',
+                title: 'Щедра душа',
+                desc: 'Отримати або подарувати перший подарунок',
+                unlocked: (st.gifts || []).length >= 1 || (st.giftsSentCount || 0) >= 1
+            }
+        ];
+    }
+
+    function renderAchievementsTab() {
+        if (!currentUser) return;
+        const achs = computeStudentAchievements(currentUser);
+        const container = document.getElementById('achievementsList');
+        container.innerHTML = achs.map(a => `
+            <div class="ach-card ${a.unlocked ? 'ach-unlocked' : 'ach-locked'}">
+                <div style="font-size: 30px;">${a.icon}</div>
+                <div style="flex: 1;">
+                    <b>${a.title}</b> ${a.unlocked ? '<span style="color:#00b894; font-size:12px;">✅ Отримано</span>' : '<span style="font-size:12px;">🔒 Закрито</span>'}<br>
+                    <span style="font-size: 13px; color: var(--text-muted);">${a.desc}</span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Подарунки
+    function renderGiftsTab() {
+        if (!currentUser || !db.students[currentUser]) return;
+        const st = db.students[currentUser];
+
+        const select = document.getElementById('giftRecipientSelect');
+        const others = Object.keys(db.students || {}).filter(n => n !== currentUser);
+        if (others.length === 0) {
+            select.innerHTML = `<option value="">Немає інших учнів для подарунка</option>`;
+        } else {
+            select.innerHTML = others.map(n => `<option value="${escapeHtml(n)}">Кому: ${escapeHtml(n)}</option>`).join('');
+        }
+
+        const grid = document.getElementById('giftCatalogGrid');
+        grid.innerHTML = TG_GIFTS.map(g => `
+            <div class="gift-tile">
+                <span class="gift-icon">${g.icon}</span>
+                <b style="font-size: 13px;">${g.name}</b><br>
+                <span style="font-size: 11px; color: var(--text-muted);">Отримувач отримає +${g.bonusStars} ⭐</span>
+                <button onclick="sendGiftToStudent('${g.id}')" style="background: #e84393; font-size: 12px; padding: 7px; margin-top: 6px;">
+                    Подарувати за ${g.price} ⭐
+                </button>
+            </div>
+        `).join('');
+
+        const receivedList = document.getElementById('myReceivedGiftsList');
+        const gifts = st.gifts || [];
+        if (gifts.length === 0) {
+            receivedList.innerHTML = `<div class="item-card">Поки немає отриманих подарунків.</div>`;
+        } else {
+            receivedList.innerHTML = gifts.slice().reverse().map(g => `
+                <div class="item-card" style="border-left-color: #e84393;">
+                    <span style="font-size: 22px;">${g.icon}</span> <b>${escapeHtml(g.name)}</b> (+${g.bonusStars} ⭐)<br>
+                    <span style="font-size: 13px;">Від кого: <b>${escapeHtml(g.from)}</b></span>
+                    ${g.note ? `<br><i style="font-size: 12px; color: var(--text-muted);">«${escapeHtml(g.note)}»</i>` : ''}
+                </div>
+            `).join('');
+        }
+    }
+
+    async function sendGiftToStudent(giftId) {
+        const recipient = document.getElementById('giftRecipientSelect').value;
+        const note = document.getElementById('giftNoteInput').value.trim();
+        const gift = TG_GIFTS.find(g => g.id === giftId);
+
+        if (!recipient) {
+            showMessage("Оберіть учня, якому хочете надіслати подарунок!");
+            return;
+        }
+        if (!gift) return;
+
+        await loadFromCloud();
+        const sender = db.students[currentUser];
+        const target = db.students[recipient];
+        if (!sender || !target) return;
+
+        normalizeStudent(sender);
+        normalizeStudent(target);
+
+        if (sender.stars < gift.price) {
+            showMessage(`Недостатньо зірочок! Потрібно ${gift.price} ⭐.`);
+            return;
+        }
+
+        sender.stars -= gift.price;
+        sender.giftsSentCount = (sender.giftsSentCount || 0) + 1;
+        target.stars += gift.bonusStars;
+        target.gifts.push({
+            icon: gift.icon,
+            name: gift.name,
+            from: currentUser,
+            bonusStars: gift.bonusStars,
+            note: note
+        });
+
+        await saveToCloud();
+        document.getElementById('giftNoteInput').value = '';
+        updateStudentUI();
+        renderGiftsTab();
+        showMessage(`🎁 Ви подарували ${gift.icon} ${gift.name} для ${recipient}!`);
     }
 
     // Завантаження власного фото профілю
@@ -843,12 +1875,16 @@
     function renderLeaderboard() {
         const list = document.getElementById('leaderboardList');
         const entries = Object.entries(db.students || {})
-            .map(([name, info]) => ({
-                name,
-                stars: info.stars || 0,
-                avatar: info.avatar || '',
-                border: info.border || 'none'
-            }))
+            .map(([name, info]) => {
+                normalizeStudent(info);
+                return {
+                    name,
+                    stars: info.stars || 0,
+                    avatar: info.avatar || '',
+                    border: info.border || 'none',
+                    info
+                };
+            })
             .sort((a, b) => b.stars - a.stars);
 
         if (entries.length === 0) {
@@ -856,113 +1892,445 @@
             return;
         }
 
-        const borderClasses = {
-            fire: 'border-fire',
-            neon: 'border-neon',
-            space: 'border-space',
-            lightning: 'border-lightning',
-            ice: 'border-ice',
-            diamond: 'border-diamond',
-            vip: 'border-vip'
-        };
-
         list.innerHTML = entries.map((item, idx) => {
-            const bClass = borderClasses[item.border] || '';
-            const crownHtml = item.border === 'vip' ? '<span class="mini-vip-crown">👑</span>' : '';
+            const cfg = getFrameConfig(item.info, item.border);
+            let bClass = (!cfg || cfg.isCustom) ? '' : (cfg.borderClass || '');
+            let inlineBorder = (cfg && cfg.isCustom)
+                ? `style="border: 3px solid ${cfg.color}; ${cfg.glow ? `box-shadow: 0 0 8px ${cfg.color};` : ''}"`
+                : '';
+
+            let hatHtml = '';
+            if (cfg && cfg.hat && cfg.hat !== 'none') {
+                hatHtml = cfg.hat === 'gta6'
+                    ? `<span class="mini-hat hat-gta6" style="font-size:7px; padding:1px 4px; top:-8px;">GTA6</span>`
+                    : `<span class="mini-hat">${cfg.hat}</span>`;
+            }
+
+            let wingsHtml = (cfg && cfg.wings && cfg.wings !== 'none')
+                ? `<div class="mini-wings"><span>${cfg.wings}</span><span>${cfg.wings}</span></div>`
+                : '';
+
             const imgHtml = item.avatar
                 ? `<img src="${escapeHtml(item.avatar)}" alt="Avatar" onerror="this.remove(); this.parentElement.textContent='👤';">`
                 : '👤';
 
+            const unlockedAchs = computeStudentAchievements(item.name).filter(a => a.unlocked);
+            const achIcons = unlockedAchs.map(a => a.icon).join(' ');
+
             return `
                 <div class="item-card lb-row" onclick="openAvatarPreview('${escapeJs(item.name)}')">
                     <div class="mini-avatar-wrap">
-                        ${crownHtml}
-                        <div class="mini-avatar ${bClass}">${imgHtml}</div>
+                        ${wingsHtml}
+                        ${hatHtml}
+                        <div class="mini-avatar ${bClass}" ${inlineBorder}>${imgHtml}</div>
                     </div>
                     <div class="lb-info">
-                        <b>#${idx + 1} ${escapeHtml(item.name)}</b><br>
-                        <span>⭐ ${item.stars} зірочок</span>
+                        <b>#${idx + 1} ${escapeHtml(item.name)}</b> ${achIcons}<br>
+                        <span>⭐ ${item.stars} зірочок</span> • <span style="font-size:12px;">🎁 ${(item.info.gifts || []).length}</span>
                     </div>
-                    <span class="lb-hint">👁️</span>
+                    <span class="lb-hint">Деталі 👁️</span>
                 </div>
             `;
         }).join('');
     }
 
-    // Відкриття збільшеного перегляду аватарки учня з рейтингу
+    // Детальна картка учня у рейтингу
     function openAvatarPreview(studentName) {
         const student = db.students && db.students[studentName];
         if (!student) return;
+        normalizeStudent(student);
 
         const box = document.getElementById('previewAvatarBox');
-        const crown = document.getElementById('previewVipCrown');
-        const label = document.getElementById('previewVipLabel');
-        const nameEl = document.getElementById('previewStudentName');
-        const starsEl = document.getElementById('previewStudentStars');
-        const overlay = document.getElementById('avatarPreviewOverlay');
-
-        box.className = 'avatar-box';
-        crown.style.display = 'none';
-        label.style.display = 'none';
-
-        const bType = student.border || 'none';
-        if (bType === 'fire') box.classList.add('border-fire');
-        else if (bType === 'neon') box.classList.add('border-neon');
-        else if (bType === 'space') box.classList.add('border-space');
-        else if (bType === 'lightning') box.classList.add('border-lightning');
-        else if (bType === 'ice') box.classList.add('border-ice');
-        else if (bType === 'diamond') box.classList.add('border-diamond');
-        else if (bType === 'vip') {
-            box.classList.add('border-vip');
-            crown.style.display = 'block';
-            label.style.display = 'block';
-        }
-
         box.innerHTML = student.avatar
             ? `<img src="${escapeHtml(student.avatar)}" alt="Avatar" onerror="this.remove(); this.parentElement.textContent='👤';">`
             : '👤';
 
-        nameEl.innerText = studentName;
-        starsEl.innerText = `⭐ Зірочок: ${student.stars || 0}`;
-        overlay.classList.remove('hidden');
+        renderAvatarDecorations(student, student.border, {
+            box,
+            hatEl: document.getElementById('previewHat'),
+            wingsEl: document.getElementById('previewWings'),
+            labelEl: document.getElementById('previewCustomLabel')
+        });
+
+        document.getElementById('previewStudentName').innerText = studentName;
+        document.getElementById('previewStudentStars').innerText = `⭐ Зірочок: ${student.stars || 0}`;
+
+        const ownedStd = (student.ownedBorders || []).filter(id => !id.startsWith('custom_'));
+        const ownedEl = document.getElementById('previewOwnedFrames');
+        if (ownedStd.length === 0) {
+            ownedEl.innerHTML = `<span style="font-size:12px; color:var(--text-muted);">Немає куплених рамок</span>`;
+        } else {
+            ownedEl.innerHTML = ownedStd.map(id => {
+                const cfg = getFrameConfig(student, id);
+                return cfg ? `<span class="badge-chip">${escapeHtml(cfg.name)}</span>` : '';
+            }).join('');
+        }
+
+        const createdEl = document.getElementById('previewCreatedFrames');
+        if (!student.customFrames || student.customFrames.length === 0) {
+            createdEl.innerHTML = `<span style="font-size:12px; color:var(--text-muted);">Немає створених рамок</span>`;
+        } else {
+            createdEl.innerHTML = student.customFrames.map(cf => `
+                <span class="badge-chip" style="border-color:${cf.color};">
+                    🎨 ${escapeHtml(cf.name)} ${cf.hat && cf.hat !== 'none' ? cf.hat : ''} ${cf.wings && cf.wings !== 'none' ? cf.wings : ''}
+                </span>
+            `).join('');
+        }
+
+        const achs = computeStudentAchievements(studentName).filter(a => a.unlocked);
+        const achEl = document.getElementById('previewAchievements');
+        if (achs.length === 0) {
+            achEl.innerHTML = `<span style="font-size:12px; color:var(--text-muted);">Поки немає відкритих досягнень</span>`;
+        } else {
+            achEl.innerHTML = achs.map(a => `<span class="badge-chip">${a.icon} ${escapeHtml(a.title)}</span>`).join('');
+        }
+
+        const giftsEl = document.getElementById('previewGiftsList');
+        if (!student.gifts || student.gifts.length === 0) {
+            giftsEl.innerHTML = `<span style="font-size:12px; color:var(--text-muted);">Подарунків поки немає</span>`;
+        } else {
+            giftsEl.innerHTML = student.gifts.slice().reverse().map(g => `
+                <div style="font-size:13px; padding:4px 0; border-bottom:1px solid var(--border-color);">
+                    ${g.icon} <b>${escapeHtml(g.name)}</b> від <b>${escapeHtml(g.from)}</b> (+${g.bonusStars} ⭐)
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('avatarPreviewOverlay').classList.remove('hidden');
     }
 
-    // Закриття модального вікна перегляду аватарки
     function closeAvatarPreview() {
         document.getElementById('avatarPreviewOverlay').classList.add('hidden');
     }
 
-    // Побудова кабінету вчителя
+    // Домашка, тести та чат учня
+    async function submitDone() {
+        await loadFromCloud();
+        if (db.currentTask === DEFAULT_TASK_TEXT) {
+            showMessage("Зараз немає активного домашнього завдання!");
+            return;
+        }
+        if (!db.submissions.some(sub => sub.student === currentUser)) {
+            db.submissions.push({ student: currentUser, task: db.currentTask });
+            const st = db.students[currentUser];
+            if (st) {
+                normalizeStudent(st);
+                st.tasksCompleted += 1;
+            }
+            await saveToCloud();
+            showMessage("Роботу надіслано вчителю!");
+        } else {
+            showMessage("Ви вже надіслали роботу!");
+        }
+    }
+
+    function renderStudentTests() {
+        const container = document.getElementById('studentTestsList');
+        const tests = db.tests || [];
+        const st = db.students[currentUser];
+        if (!st) return;
+
+        if (tests.length === 0) {
+            container.innerHTML = `<div class="item-card">Поки немає тестів від вчителя.</div>`;
+            return;
+        }
+
+        container.innerHTML = tests.map(t => {
+            const doneEntry = (st.completedTests || []).find(entry =>
+                (typeof entry === 'string' && entry === t.id) ||
+                (entry && typeof entry === 'object' && entry.testId === t.id)
+            );
+            if (doneEntry) {
+                const earned = (typeof doneEntry === 'object' && typeof doneEntry.starsAwarded === 'number')
+                    ? doneEntry.starsAwarded
+                    : 0;
+                return `
+                    <div class="item-card" style="border-left-color: #00b894;">
+                        <b>✅ ${escapeHtml(t.question)}</b><br>
+                        <span style="font-size:12px; color:#00b894;">Тест пройдено! Отримано зірочок: <b>+${earned} ⭐</b></span>
+                    </div>
+                `;
+            }
+            const letters = ['А', 'Б', 'В', 'Г', 'Д', 'Е', 'Є', 'Ж'];
+            return `
+                <div class="item-card" style="border-left-color: #6c5ce7;">
+                    <b>❓ ${escapeHtml(t.question)}</b> <span style="font-size:12px; color:#f39c12;">(+${t.reward} ⭐)</span>
+                    <div style="margin-top:8px;">
+                        ${t.options.map((opt, idx) => `
+                            <button onclick="answerStudentTest('${t.id}', ${idx})" style="background:#0984e3; text-align:left; font-weight:normal; margin-top:5px;">
+                                ${letters[idx] || (idx + 1)}) ${escapeHtml(opt)}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    async function answerStudentTest(testId, chosenIdx) {
+        await loadFromCloud();
+        const st = db.students[currentUser];
+        const test = (db.tests || []).find(t => t.id === testId);
+        if (!st || !test) return;
+        normalizeStudent(st);
+
+        const alreadyDone = (st.completedTests || []).some(entry =>
+            (typeof entry === 'string' && entry === testId) ||
+            (entry && typeof entry === 'object' && entry.testId === testId)
+        );
+        if (alreadyDone) {
+            showMessage("Ви вже відповідали на цей тест!");
+            return;
+        }
+
+        const isCorrect = chosenIdx === test.correctIndex;
+        const starsAwarded = isCorrect ? Number(test.reward || 0) : 0;
+
+        st.completedTests.push({
+            testId: test.id,
+            student: currentUser,
+            chosenIndex: chosenIdx,
+            chosenText: test.options[chosenIdx] || '',
+            isCorrect,
+            starsAwarded,
+            answeredAt: new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })
+        });
+        st.tasksCompleted += 1;
+
+        if (isCorrect) {
+            st.stars += starsAwarded;
+            showMessage(`🎉 Правильно! Нараховано +${starsAwarded} ⭐!`);
+        } else {
+            showMessage(`❌ Неправильно! Правильна відповідь: ${test.options[test.correctIndex]}`);
+        }
+
+        await saveToCloud();
+        updateStudentUI();
+        renderStudentTests();
+    }
+
+    async function sendStudentMessage() {
+        let text = document.getElementById('studentChatInput').value.trim();
+        if (!text) return;
+        await loadFromCloud();
+        if (!Array.isArray(db.generalChat)) db.generalChat = [];
+        db.generalChat.push({ sender: currentUser, text: text });
+        await saveToCloud();
+        document.getElementById('studentChatInput').value = "";
+        renderStudentChat();
+    }
+
+    async function refreshChat() {
+        await loadFromCloud();
+        renderStudentChat();
+    }
+
+    function renderStudentChat() {
+        let chatBox = document.getElementById('studentChatBox');
+        let messages = db.generalChat || [];
+        chatBox.innerHTML = messages.map(m => `<b>${escapeHtml(m.sender)}:</b> ${escapeHtml(m.text)}`).join('<br>') || "Повідомлень поки немає. Напишіть першим!";
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // Кабінет вчителя
+    function toggleTeacherSection(sectionKey) {
+        teacherSectionsOpen[sectionKey] = !teacherSectionsOpen[sectionKey];
+        applyTeacherSectionsState();
+    }
+
+    function applyTeacherSectionsState() {
+        const lessonBody = document.getElementById('lessonStarsBody');
+        const lessonIcon = document.getElementById('lessonStarsToggleIcon');
+        if (lessonBody && lessonIcon) {
+            lessonBody.classList.toggle('hidden', !teacherSectionsOpen.lessonStars);
+            lessonIcon.innerText = teacherSectionsOpen.lessonStars ? '▲ Згорнути' : '▼ Розгорнути';
+        }
+
+        const testsBody = document.getElementById('testsBody');
+        const testsIcon = document.getElementById('testsToggleIcon');
+        if (testsBody && testsIcon) {
+            testsBody.classList.toggle('hidden', !teacherSectionsOpen.tests);
+            testsIcon.innerText = teacherSectionsOpen.tests ? '▲ Згорнути' : '▼ Розгорнути';
+        }
+    }
+
+    function renderTestOptionsBuilder() {
+        const container = document.getElementById('testOptionsContainer');
+        const correctSelect = document.getElementById('testCorrectIdx');
+        if (!container || !correctSelect) return;
+
+        const letters = ['А', 'Б', 'В', 'Г', 'Д', 'Е', 'Є', 'Ж'];
+        const prevCorrect = parseInt(correctSelect.value, 10) || 0;
+
+        container.innerHTML = testDraftOptions.map((val, idx) => `
+            <div class="option-input-row">
+                <input type="text" value="${escapeHtml(val)}" placeholder="Варіант ${letters[idx] || (idx + 1)}" oninput="updateTestDraftOption(${idx}, this.value)">
+                ${testDraftOptions.length > 2
+                    ? `<button type="button" onclick="removeTestOptionField(${idx})" class="small-action-btn" style="background: #d63031;">✕</button>`
+                    : ''
+                }
+            </div>
+        `).join('');
+
+        const safeCorrect = Math.min(prevCorrect, testDraftOptions.length - 1);
+        correctSelect.innerHTML = testDraftOptions.map((_, idx) =>
+            `<option value="${idx}" ${idx === safeCorrect ? 'selected' : ''}>Правильна відповідь: Варіант ${letters[idx] || (idx + 1)}</option>`
+        ).join('');
+    }
+
+    function updateTestDraftOption(idx, value) {
+        testDraftOptions[idx] = value;
+    }
+
+    function addTestOptionField() {
+        if (testDraftOptions.length >= 8) {
+            showMessage("Максимум 8 варіантів відповіді!");
+            return;
+        }
+        testDraftOptions.push("");
+        renderTestOptionsBuilder();
+    }
+
+    function removeTestOptionField(idx) {
+        if (testDraftOptions.length <= 2) {
+            showMessage("Має бути щонайменше 2 варіанти відповіді!");
+            return;
+        }
+        testDraftOptions.splice(idx, 1);
+        renderTestOptionsBuilder();
+    }
+
+    function renderLessonStarsLog() {
+        const logContainer = document.getElementById('teacherLessonStarsLog');
+        if (!logContainer) return;
+        const logs = Array.isArray(db.lessonStarLogs) ? db.lessonStarLogs : [];
+
+        if (logs.length === 0) {
+            logContainer.innerHTML = `<div class="item-card" style="font-size:13px; color:var(--text-muted);">Поки немає записів про зірочки за урок.</div>`;
+            return;
+        }
+
+        logContainer.innerHTML = logs.slice().reverse().map(item => `
+            <div class="item-card" style="border-left-color: #f39c12; font-size: 13px;">
+                <b>👤 Кому:</b> ${escapeHtml(item.student)} • <b>⭐ Кількість:</b> +${item.stars} зірочок<br>
+                <b>📌 За що:</b> ${escapeHtml(item.reason || 'Робота на уроці')}
+                ${item.time ? `<span style="color:var(--text-muted); font-size:11px;"> (${escapeHtml(item.time)})</span>` : ''}
+            </div>
+        `).join('');
+    }
+
     function renderTeacherPanel() {
+        applyTeacherSectionsState();
+        renderTestOptionsBuilder();
+        renderLessonStarsLog();
+
         document.getElementById('teacherCurrentTaskView').innerText = db.currentTask || DEFAULT_TASK_TEXT;
 
+        const studentNames = Object.keys(db.students || {});
+        const lessonSelect = document.getElementById('teacherLessonStudentSelect');
+        if (studentNames.length === 0) {
+            lessonSelect.innerHTML = `<option value="">Немає зареєстрованих учнів</option>`;
+        } else {
+            lessonSelect.innerHTML = studentNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)} (⭐ ${db.students[n].stars || 0})</option>`).join('');
+        }
+
+        const testsContainer = document.getElementById('teacherActiveTestsList');
+        const tests = db.tests || [];
+        if (tests.length === 0) {
+            testsContainer.innerHTML = `<p style="font-size:12px; color:var(--text-muted);">Активних тестів поки немає.</p>`;
+        } else {
+            const letters = ['А', 'Б', 'В', 'Г', 'Д', 'Е', 'Є', 'Ж'];
+            testsContainer.innerHTML = tests.map((t, idx) => {
+                const studentResults = [];
+                Object.entries(db.students || {}).forEach(([sName, sInfo]) => {
+                    normalizeStudent(sInfo);
+                    const found = (sInfo.completedTests || []).find(entry =>
+                        (typeof entry === 'string' && entry === t.id) ||
+                        (entry && typeof entry === 'object' && entry.testId === t.id)
+                    );
+                    if (found) {
+                        const earned = (typeof found === 'object' && typeof found.starsAwarded === 'number')
+                            ? found.starsAwarded
+                            : 0;
+                        const chosenTxt = (typeof found === 'object' && found.chosenText)
+                            ? found.chosenText
+                            : 'Відповідь надіслано';
+                        const isCorrect = (typeof found === 'object' && typeof found.isCorrect === 'boolean')
+                            ? found.isCorrect
+                            : true;
+                        studentResults.push({
+                            name: sName,
+                            chosenTxt,
+                            earned,
+                            isCorrect
+                        });
+                    }
+                });
+
+                const correctLetter = letters[t.correctIndex] || (t.correctIndex + 1);
+                const correctText = (t.options && t.options[t.correctIndex]) ? t.options[t.correctIndex] : '';
+
+                const resultsHtml = studentResults.length === 0
+                    ? `<div style="font-size:12px; color:var(--text-muted); margin-top:6px;">Учні ще не проходили цей тест.</div>`
+                    : `<div style="margin-top:8px;">
+                        ${studentResults.map(r => `
+                            <div style="font-size:12px; padding:6px 8px; margin-top:4px; border-radius:6px; background:var(--card-bg); border:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                                <div>
+                                    <b>${escapeHtml(r.name)}</b>: ${escapeHtml(r.chosenTxt)}
+                                    ${r.isCorrect ? '<span style="color:#00b894;">✅</span>' : '<span style="color:#d63031;">❌</span>'}
+                                    <span style="color:#f39c12;">(+${r.earned} ⭐)</span>
+                                </div>
+                                <button type="button" onclick="awardTestBonusStars('${escapeJs(r.name)}', '${escapeJs(t.id)}')" class="small-action-btn" style="background:#00b894;">+⭐</button>
+                            </div>
+                        `).join('')}
+                    </div>`;
+
+                return `
+                    <div class="item-card" style="border-left-color: #6c5ce7;">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                            <b>❓ ${escapeHtml(t.question)}</b>
+                            <button type="button" onclick="deleteTeacherTest(${idx})" class="small-action-btn" style="background:#d63031;">🗑️</button>
+                        </div>
+                        <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+                            Правильна: <b>${correctLetter}) ${escapeHtml(correctText)}</b> • Нагорода: <b>+${t.reward || 0} ⭐</b>
+                        </div>
+                        ${resultsHtml}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Здані роботи учнів
         const subsContainer = document.getElementById('teacherSubmissions');
-        const subs = db.submissions || [];
+        const subs = Array.isArray(db.submissions) ? db.submissions : [];
         if (subs.length === 0) {
             subsContainer.innerHTML = `<div class="item-card">Поки немає зданих робіт.</div>`;
         } else {
             subsContainer.innerHTML = subs.map((s, idx) => `
                 <div class="item-card">
                     <b>✅ ${escapeHtml(s.student)}</b> здав(ла) завдання: <i>${escapeHtml(s.task)}</i><br>
-                    <button onclick="giveStar('${escapeJs(s.student)}', ${idx})" style="background: #00b894; margin-top: 8px;">⭐ Нарахувати +10 зірочок</button>
+                    <button type="button" onclick="giveStar('${escapeJs(s.student)}', ${idx})" style="background: #00b894; margin-top: 8px;">⭐ Нарахувати +10 зірочок</button>
                 </div>
             `).join('');
         }
 
+        // Керування акаунтами учнів (пароль та видалення)
         const accountsContainer = document.getElementById('teacherAccountsList');
-        const studentNames = Object.keys(db.students || {});
         if (studentNames.length === 0) {
             accountsContainer.innerHTML = `<div class="item-card">Зареєстрованих учнів поки немає.</div>`;
         } else {
             accountsContainer.innerHTML = studentNames.map((name, idx) => {
-                const st = db.students[name];
+                const st = db.students[name] || {};
+                const safePass = String(st.password || '');
                 return `
                     <div class="item-card">
                         <b>👤 ${escapeHtml(name)}</b> (⭐ ${st.stars || 0})<br>
-                        <span style="font-size: 13px; color: #636e72;">Пошта: ${escapeHtml(st.email || '-')}</span><br>
+                        <span style="font-size: 13px; color: var(--text-muted);">Пошта: ${escapeHtml(st.email || '-')}</span><br>
                         <span style="font-size: 13px;">Пароль: <b id="passMask_${idx}">••••••••</b></span>
-                        <button onclick="toggleStudentPassword(${idx}, '${escapeJs(st.password || '')}')" style="background: #0984e3; font-size: 13px; padding: 7px; margin-top: 6px;">👁️ Показати пароль</button>
-                        <button onclick="deleteStudentAccount('${escapeJs(name)}')" style="background: #d63031; font-size: 13px; padding: 7px; margin-top: 5px;">🗑️ Видалити акаунт</button>
+                        <div class="btn-row">
+                            <button type="button" id="passBtn_${idx}" onclick="toggleStudentPassword(${idx}, '${escapeJs(safePass)}')" style="background: #0984e3; font-size: 13px; padding: 7px;">👁️ Показати пароль</button>
+                            <button type="button" onclick="deleteStudentAccount('${escapeJs(name)}')" style="background: #d63031; font-size: 13px; padding: 7px;">🗑️ Видалити акаунт</button>
+                        </div>
                     </div>
                 `;
             }).join('');
@@ -974,14 +2342,173 @@
         teacherChatBox.scrollTop = teacherChatBox.scrollHeight;
     }
 
-    // Показ/приховування пароля учня в кабінеті вчителя
-    function toggleStudentPassword(idx, realPass) {
-        const el = document.getElementById(`passMask_${idx}`);
-        if (!el) return;
-        el.innerText = el.innerText === "••••••••" ? realPass : "••••••••";
+    async function awardLessonStars() {
+        const studentName = document.getElementById('teacherLessonStudentSelect').value;
+        const amount = parseInt(document.getElementById('teacherLessonStarsInput').value, 10);
+        const reason = document.getElementById('teacherLessonReasonInput').value.trim();
+
+        if (!studentName) {
+            showMessage("Оберіть учня!");
+            return;
+        }
+        if (isNaN(amount) || amount <= 0) {
+            showMessage("Введіть коректну кількість зірочок!");
+            return;
+        }
+
+        await loadFromCloud();
+        if (!db.students[studentName]) return;
+        normalizeStudent(db.students[studentName]);
+        db.students[studentName].stars += amount;
+
+        const cleanReason = reason || "Робота на уроці";
+        if (!Array.isArray(db.lessonStarLogs)) db.lessonStarLogs = [];
+        db.lessonStarLogs.push({
+            student: studentName,
+            stars: amount,
+            reason: cleanReason,
+            time: new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })
+        });
+
+        if (!Array.isArray(db.generalChat)) db.generalChat = [];
+        db.generalChat.push({
+            sender: "Вчитель",
+            text: `⭐ Учень ${studentName} отримав +${amount} зірочок за урок (${cleanReason})!`
+        });
+
+        await saveToCloud();
+        document.getElementById('teacherLessonStarsInput').value = '';
+        document.getElementById('teacherLessonReasonInput').value = '';
+        renderTeacherPanel();
+        showMessage(`Нараховано +${amount} ⭐ для ${studentName}!`);
     }
 
-    // Видалення акаунту учня вчителем
+    async function awardTestBonusStars(studentName, testId) {
+        await loadFromCloud();
+        const st = db.students[studentName];
+        const test = (db.tests || []).find(t => t.id === testId);
+        if (!st || !test) return;
+        normalizeStudent(st);
+
+        const addStars = Number(test.reward || 10);
+        st.stars += addStars;
+
+        st.completedTests = st.completedTests.map(entry => {
+            if (typeof entry === 'object' && entry.testId === testId) {
+                return { ...entry, starsAwarded: (entry.starsAwarded || 0) + addStars };
+            }
+            return entry;
+        });
+
+        await saveToCloud();
+        renderTeacherPanel();
+        showMessage(`Виставлено +${addStars} ⭐ за тест для ${studentName}!`);
+    }
+
+    async function createTeacherTest() {
+        const question = document.getElementById('testQuestionInput').value.trim();
+        const cleanedOptions = testDraftOptions.map(o => o.trim()).filter(o => o !== "");
+        const rawCorrect = parseInt(document.getElementById('testCorrectIdx').value, 10) || 0;
+        const reward = Math.max(0, parseInt(document.getElementById('testRewardStars').value, 10) || 0);
+
+        if (!question) {
+            showMessage("Введіть питання тесту!");
+            return;
+        }
+        if (cleanedOptions.length < 2) {
+            showMessage("Заповніть щонайменше 2 варіанти відповіді!");
+            return;
+        }
+
+        const correctIndex = Math.min(rawCorrect, cleanedOptions.length - 1);
+
+        await loadFromCloud();
+        if (!Array.isArray(db.tests)) db.tests = [];
+        db.tests.push({
+            id: 'test_' + Date.now(),
+            question,
+            options: cleanedOptions,
+            correctIndex,
+            reward
+        });
+        await saveToCloud();
+
+        document.getElementById('testQuestionInput').value = '';
+        testDraftOptions = ["", "", "", ""];
+        renderTestOptionsBuilder();
+        renderTeacherPanel();
+        showMessage("Тест опубліковано для учнів!");
+    }
+
+    async function deleteTeacherTest(idx) {
+        await loadFromCloud();
+        if (Array.isArray(db.tests)) {
+            db.tests.splice(idx, 1);
+            await saveToCloud();
+            renderTeacherPanel();
+            showMessage("Тест видалено!");
+        }
+    }
+
+    async function postTeacherTask() {
+        let text = document.getElementById('teacherTaskInput').value.trim();
+        if (text) {
+            await loadFromCloud();
+            db.currentTask = text;
+            db.submissions = [];
+            await saveToCloud();
+            showMessage("Завдання опубліковано для всього класу!");
+            document.getElementById('teacherTaskInput').value = "";
+            renderTeacherPanel();
+        }
+    }
+
+    function toggleDeleteTaskAuth(forceState) {
+        const box = document.getElementById('deleteTaskAuthBox');
+        const passInput = document.getElementById('deleteTaskPassInput');
+        const open = typeof forceState === 'boolean' ? forceState : box.classList.contains('hidden');
+
+        if (open) {
+            box.classList.remove('hidden');
+            passInput.value = "";
+            passInput.focus();
+        } else {
+            box.classList.add('hidden');
+            passInput.value = "";
+        }
+    }
+
+    async function confirmDeleteHomework() {
+        const enteredPass = document.getElementById('deleteTaskPassInput').value.trim();
+        const clearSubs = document.getElementById('clearSubmissionsCheckbox').checked;
+
+        if (enteredPass !== teacherPassword) {
+            showMessage("Невірний пароль! Видалення домашки скасовано.");
+            return;
+        }
+
+        await loadFromCloud();
+        db.currentTask = DEFAULT_TASK_TEXT;
+        if (clearSubs) db.submissions = [];
+        await saveToCloud();
+
+        toggleDeleteTaskAuth(false);
+        document.getElementById('clearSubmissionsCheckbox').checked = false;
+        renderTeacherPanel();
+        showMessage("Домашнє завдання видалено!");
+    }
+
+    function toggleStudentPassword(idx, realPass) {
+        const el = document.getElementById(`passMask_${idx}`);
+        const btn = document.getElementById(`passBtn_${idx}`);
+        if (!el) return;
+        const isHidden = el.innerText === "••••••••";
+        el.innerText = isHidden ? (realPass || "(не задано)") : "••••••••";
+        if (btn) {
+            btn.innerText = isHidden ? "🙈 Сховати пароль" : "👁️ Показати пароль";
+        }
+    }
+
     async function deleteStudentAccount(studentName) {
         const confirmed = await showConfirm(`Видалити акаунт учня "${studentName}"?`);
         if (!confirmed) return;
@@ -990,16 +2517,19 @@
             delete db.students[studentName];
         }
         db.submissions = (db.submissions || []).filter(s => s.student !== studentName);
+        if (Array.isArray(db.lessonStarLogs)) {
+            db.lessonStarLogs = db.lessonStarLogs.filter(log => log.student !== studentName);
+        }
         await saveToCloud();
         renderTeacherPanel();
         showMessage(`Акаунт "${studentName}" видалено!`);
     }
 
-    // Нарахування +10 зірочок за здану роботу
     async function giveStar(studentName, subIndex) {
         await loadFromCloud();
         if (!db.students[studentName]) return;
-        db.students[studentName].stars = (db.students[studentName].stars || 0) + 10;
+        normalizeStudent(db.students[studentName]);
+        db.students[studentName].stars += 10;
         if (typeof subIndex === 'number' && db.submissions[subIndex]) {
             db.submissions.splice(subIndex, 1);
         }
@@ -1008,7 +2538,6 @@
         showMessage(`Нараховано +10 зірочок для ${studentName}!`);
     }
 
-    // Повідомлення вчителя у спільний чат
     async function sendTeacherChatMessage() {
         const input = document.getElementById('teacherChatInput');
         const text = input.value.trim();
@@ -1021,7 +2550,6 @@
         renderTeacherPanel();
     }
 
-    // Очищення спільного чату вчителем
     async function clearGeneralChat() {
         const confirmed = await showConfirm("Очистити весь чат учнів?");
         if (!confirmed) return;
