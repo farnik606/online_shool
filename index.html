@@ -96,7 +96,7 @@
             color: var(--text-main);
             padding: 28px;
             width: 100%;
-            max-width: 560px;
+            max-width: 580px;
             border-radius: 14px;
             box-shadow: 0 8px 24px rgba(0,0,0,0.16);
             text-align: center;
@@ -297,7 +297,6 @@
         .menu-dropdown button:hover { background: var(--hover-bg); }
         .hidden { display: none !important; }
 
-        /* Блок підтвердження видалення домашки */
         .delete-box {
             background: rgba(214, 48, 49, 0.1);
             border: 1px solid #ff7675;
@@ -307,7 +306,6 @@
             text-align: left;
         }
 
-        /* Секретна крапка пасхалки */
         .secret-dot {
             position: absolute;
             bottom: 8px;
@@ -319,7 +317,6 @@
             cursor: default;
         }
 
-        /* Кастомне спливаюче сповіщення та модальне підтвердження */
         .custom-toast {
             position: fixed;
             bottom: 22px;
@@ -373,7 +370,6 @@
         .border-gta6 { border: 4px solid #ff0080 !important; box-shadow: 0 0 18px #ff8c00, 0 0 10px #7928ca; }
         .border-fortune { border: 4px solid #ffd700 !important; box-shadow: 0 0 22px #ff9f43, inset 0 0 12px #ffeaa7; }
 
-        /* Міні-аватар у рейтингу */
         .lb-row {
             display: flex;
             align-items: center;
@@ -434,7 +430,6 @@
         .lb-info { flex: 1; min-width: 0; }
         .lb-hint { font-size: 12px; color: var(--text-muted); }
 
-        /* Колесо фортуни */
         .wheel-wrapper {
             position: relative;
             width: 250px;
@@ -459,7 +454,6 @@
             transition: transform 4.2s cubic-bezier(0.15, 0.85, 0.25, 1);
         }
 
-        /* Сітка подарунків */
         .gift-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -489,7 +483,6 @@
             font-size: 13px;
         }
 
-        /* Бейджі досягнень та теги в профілі рейтингу */
         .badge-chip {
             display: inline-block;
             background: rgba(9, 132, 227, 0.14);
@@ -524,10 +517,13 @@
             display: flex;
             gap: 8px;
             margin-top: 6px;
+            flex-wrap: wrap;
         }
-        .btn-row button { margin-top: 0; }
+        .btn-row button {
+            margin-top: 0;
+            flex: 1 1 120px;
+        }
 
-        /* Кнопки розгортання/згортання секцій у кабінеті вчителя */
         .collapsible-toggle-btn {
             display: flex;
             align-items: center;
@@ -617,10 +613,10 @@
             margin-top: 12px;
             text-align: center;
         }
-        #dashCanvas, #ultimaCanvas {
+        #parkourCanvas, #drawCanvas {
             width: 100%;
-            max-width: 460px;
-            height: 220px;
+            max-width: 480px;
+            height: 210px;
             display: block;
             margin: 8px auto;
             border-radius: 10px;
@@ -628,9 +624,58 @@
             border: 2px solid var(--border-color);
             touch-action: manipulation;
         }
-        #ultimaCanvas {
+        #drawCanvas {
             height: 250px;
+            background: #ffffff;
             touch-action: none;
+            cursor: crosshair;
+        }
+
+        /* Minecraft-подібна сітка блоків */
+        .mc-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 2px;
+            max-width: 460px;
+            margin: 10px auto;
+            background: #1e272e;
+            padding: 6px;
+            border-radius: 10px;
+            user-select: none;
+        }
+        .mc-cell {
+            aspect-ratio: 1 / 1;
+            border-radius: 3px;
+            background: #2f3640;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            cursor: pointer;
+            transition: transform 0.06s;
+        }
+        .mc-cell:hover { transform: scale(1.06); }
+        .mc-grass { background: #4cd137; box-shadow: inset 0 4px 0 #7bed9f; }
+        .mc-stone { background: #7f8fa6; box-shadow: inset 0 -3px 0 #57606f; }
+        .mc-wood { background: #b3743b; box-shadow: inset 0 0 0 2px #8c5223; }
+        .mc-gold { background: #fbc531; box-shadow: inset 0 0 0 2px #e1b12c; }
+        .mc-neon { background: #00d2d3; box-shadow: 0 0 6px #00d2d3; }
+
+        .palette-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+        .palette-btn {
+            width: auto !important;
+            padding: 6px 10px !important;
+            font-size: 12px !important;
+            margin-top: 0 !important;
+        }
+        .palette-btn.active-tool {
+            outline: 3px solid #00b894;
         }
 
         /* Шахівниця */
@@ -665,15 +710,15 @@
             .games-subtabs {
                 grid-template-columns: 1fr;
             }
+            .mc-grid {
+                grid-template-columns: repeat(8, 1fr);
+            }
         }
     </style>
 </head>
 <body>
 
-    <!-- Шар емодзі-шпалер -->
     <div id="emojiWallpaperLayer"></div>
-
-    <!-- Кнопка перемикання темної / світлої теми 🌓 -->
     <button class="theme-toggle-btn" onclick="toggleTheme()" title="Змінити тему">🌓</button>
 
     <!-- Екран входу / реєстрації -->
@@ -720,13 +765,11 @@
                 ⭐ Зірочок: <span id="studentStars">0</span>
             </p>
 
-            <!-- Фото профілю -->
             <div class="item-card">
                 <b>🖼️ Змінити фото профілю:</b><br>
                 <input type="file" id="uploadAvatar" accept="image/*" onchange="handleImageUpload(event)" style="margin-top: 8px;">
             </div>
 
-            <!-- Розділ Куплені рамки -->
             <div class="item-card" style="border-left-color: #00b894;">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <b>🎒 Куплені та створені рамки</b>
@@ -735,7 +778,6 @@
                 <div id="ownedFramesList" style="margin-top: 8px;"></div>
             </div>
 
-            <!-- Налаштування фону смайликами -->
             <div class="item-card" style="border-left-color: #a29bfe;">
                 <b>🎨 Фон зі смайликами:</b>
                 <p style="font-size: 12px; color: var(--text-muted); margin: 4px 0 8px 0;">Введи до 6 улюблених смайликів, і вони гарно заповнять задній фон:</p>
@@ -747,7 +789,7 @@
             </div>
         </div>
 
-        <!-- Вкладка 2: Магазин 🏪 + Конструктор власної рамки -->
+        <!-- Вкладка 2: Магазин 🏪 -->
         <div id="tabShop" class="hidden">
             <h2>🏪 Магазин рамок</h2>
             <p style="font-weight: bold;">⭐ Твій баланс: <span id="shopStarsBalance">0</span> зірочок</p>
@@ -757,12 +799,10 @@
                 <button onclick="showShopSubtab('creator')" id="btnShopCreator" style="background: #6c5ce7;">🎨 Створити свою рамку</button>
             </div>
 
-            <!-- Підвкладка готових рамок -->
             <div id="shopCatalogSubtab">
                 <div id="shopItemsList"></div>
             </div>
 
-            <!-- Підвкладка конструктора власної рамки -->
             <div id="shopCreatorSubtab" class="hidden">
                 <div class="item-card" style="border-left-color: #6c5ce7;">
                     <h3 style="margin-top: 0;">🎨 Конструктор власної рамки</h3>
@@ -911,108 +951,199 @@
                 <button id="btnGameSubStage" onclick="showGameSubtab('stage')" style="background: #00b894;">🕹️ Ігровий екран</button>
             </div>
 
-            <!-- Підвкладка 1: Каталог ігор -->
+            <!-- Підвкладка 1: Каталог ігор + Каталог паркуру -->
             <div id="gameSubPlay">
-                <div class="item-card" style="border-left-color: #e84393;">
+                <div class="item-card" style="border-left-color: #4cd137;">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-                        <b>⚔️ Бойовики — Бойовий та Арена Виклик</b>
+                        <b>🧱 Блочний світ (як у Майнкрафті)</b>
                         <span class="game-price-pill" style="background: rgba(0, 184, 148, 0.18); color: #00b894; border-color: rgba(0, 184, 148, 0.45);">Безкоштовно (0 ⭐)</span>
                     </div>
                     <p style="font-size:12px; color:var(--text-muted); margin:6px 0;">
-                        Бойовий виклик та Арена викликів безкоштовні (0 ⭐): обери учасника для бою, надішли виклик зі статусом «⏳ В очікуванні...», прийми виклик та проведи бій!
+                        Будуй і ламай блоки на карті: трава, камінь, дерево, золото та неон. Обирай блок і клікай по клітинках!
                     </p>
-                    <select id="brawlerOpponentSelect"></select>
-                    <button onclick="launchPaidGame('brawler')" style="background: #e84393;">⚔️ Увійти в Бойовики / Арена Виклик (0 ⭐)</button>
+                    <button onclick="openGameStage('minecraft', '🧱 Блочний світ')" style="background: #4cd137; color:#111;">🧱 Запустити Блочний світ</button>
                 </div>
 
-                <div class="item-card" style="border-left-color: #0984e3;">
+                <div class="item-card" style="border-left-color: #e84393;">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-                        <b>♟️ Шахи (Шахматы)</b>
+                        <b>⚔️ Арена (Драка та Виклики)</b>
                         <span class="game-price-pill" style="background: rgba(0, 184, 148, 0.18); color: #00b894; border-color: rgba(0, 184, 148, 0.45);">Безкоштовно (0 ⭐)</span>
                     </div>
                     <p style="font-size:12px; color:var(--text-muted); margin:6px 0;">
-                        Обери учасника для партії на інтерактивній шахівниці 8×8, переміщуй фігури, починай нову партію або завершуй гру безкоштовно.
+                        Обирай суперника, кидай виклик або бийся на арені: удар, блок + контратака, здоров'я та перемоги.
                     </p>
-                    <select id="chessOpponentSelect"></select>
-                    <button onclick="launchPaidGame('chess')" style="background: #0984e3;">♟️ Грати в Шахи безкоштовно (0 ⭐)</button>
+                    <select id="brawlerOpponentSelect"></select>
+                    <button onclick="launchBuiltinGame('brawler')" style="background: #e84393;">⚔️ Відкрити Арену боїв</button>
+                </div>
+
+                <div class="item-card" style="border-left-color: #a55eea;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                        <b>🎨 Малювалка (Полотно)</b>
+                        <span class="game-price-pill" style="background: rgba(0, 184, 148, 0.18); color: #00b894; border-color: rgba(0, 184, 148, 0.45);">Безкоштовно (0 ⭐)</span>
+                    </div>
+                    <p style="font-size:12px; color:var(--text-muted); margin:6px 0;">
+                        Малюй будь-що на полотні: вибір кольору, товщини пензля, гумка та повне очищення.
+                    </p>
+                    <button onclick="openGameStage('draw', '🎨 Малювалка')" style="background: #a55eea;">🎨 Відкрити Малювалку</button>
                 </div>
 
                 <div class="item-card" style="border-left-color: #00cec9;">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-                        <b>🔺 Геометрія Ривка</b>
+                        <b>🏃 Каталог Паркуру та Конструктор (Geometry Dash стиль)</b>
                         <span class="game-price-pill" style="background: rgba(0, 184, 148, 0.18); color: #00b894; border-color: rgba(0, 184, 148, 0.45);">Безкоштовно (0 ⭐)</span>
                     </div>
                     <p style="font-size:12px; color:var(--text-muted); margin:6px 0;">
-                        Оригінальний безпечний аркадний стрибунець через шипи у стилі ритм-платформерів — безкоштовно (0 ⭐).
+                        Готові траси паркуру (1–3) + редактор, де сам ставиш блоки та шипи і проходиш свій рівень!
                     </p>
-                    <button onclick="launchPaidGame('dash')" style="background: #00cec9; color:#111;">🔺 Запустити Геометрію Ривка (0 ⭐)</button>
+                    <select id="parkourPresetSelect" style="margin-bottom:8px;">
+                        <option value="0">🏁 Рівень 1: Базовий розгін (платформи та шипи)</option>
+                        <option value="1">⚡ Рівень 2: Подвійний ритм (часті шипи й сходинки)</option>
+                        <option value="2">🔥 Рівень 3: Хардкорний стрибок (високі перешкоди)</option>
+                    </select>
+                    <button onclick="openParkourPreset()" style="background: #00cec9; color:#111;">🏃 Грати обраний паркур</button>
                 </div>
 
-                <div class="item-card" style="border-left-color: #6c5ce7;">
+                <div class="item-card" style="border-left-color: #0984e3;">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-                        <b>🛸 Ultimate Boy (Ультима Бій)</b>
+                        <b>♟️ Шахи 8×8</b>
                         <span class="game-price-pill" style="background: rgba(0, 184, 148, 0.18); color: #00b894; border-color: rgba(0, 184, 148, 0.45);">Безкоштовно (0 ⭐)</span>
                     </div>
-                    <p style="font-size:12px; color:var(--text-muted); margin:6px 0;">
-                        Оригінальний безпечний аркадний аренний бій та шутер Ultimate Boy (Ультима Бій) — безкоштовно (0 ⭐).
-                    </p>
-                    <button onclick="launchPaidGame('ultima')" style="background: #6c5ce7;">🛸 Запустити Ultimate Boy (0 ⭐)</button>
+                    <select id="chessOpponentSelect"></select>
+                    <button onclick="launchBuiltinGame('chess')" style="background: #0984e3;">♟️ Грати в Шахи</button>
                 </div>
 
-                <h3 style="margin-top: 18px;">🧰 Платні ігри від учасників (із сундучком 🧰)</h3>
+                <h3 style="margin-top: 18px;">🧰 Створені ігри від учасників (із сундучком 🧰)</h3>
                 <div id="customGamesList"></div>
             </div>
 
-            <!-- Підвкладка 2: Створення власної гри з сундучком та вибором суми -->
+            <!-- Підвкладка 2: Створення власної гри з вибором режиму -->
             <div id="gameSubCreate" class="hidden">
                 <div class="item-card" style="border-left-color: #f39c12;">
-                    <h3 style="margin-top: 0;">🧰 Створити свою платну гру із сундучком</h3>
+                    <h3 style="margin-top: 0;">🧰 Створити свою гру</h3>
                     <p style="font-size:12px; color:var(--text-muted); margin:4px 0 10px 0;">
-                        Користувацькі ігри із сундучком є <b>платними</b> (мінімум <b>1 ⭐</b>). Автор вкладає обрану суму зірочок у сундучок при створенні, а покупець оплачує сундучок при купівлі та отримує зірочки із сундучка собі!
+                        Обери назву та режим гри: будівництво блоками як у Майнкрафті, бій на арені, малювання або паркур у стилі Geometry Dash (де сам робиш трасу). Якщо сундучок = 0 ⭐ — зірки не списуються.
                     </p>
 
                     <label><b>Назва твоєї гри:</b></label>
-                    <input type="text" id="customGameTitleInput" placeholder="Наприклад: Битва Галактик" maxlength="35">
+                    <input type="text" id="customGameTitleInput" placeholder="Наприклад: Мій Паркур або Супер Арена" maxlength="35">
 
-                    <label><b>Режим / механіка гри:</b></label>
+                    <label><b>Обери режим гри:</b></label>
                     <select id="customGameTypeSelect">
-                        <option value="brawler">⚔️ Бойовий / Арена Виклик</option>
-                        <option value="chess">♟️ Шахова Дуель 8×8</option>
-                        <option value="dash">🔺 Геометрія Ривка (стрибки через шипи)</option>
-                        <option value="ultima">🛸 Ultimate Boy (аренний екшен)</option>
+                        <option value="minecraft">🧱 Блоки (як у Майнкрафті — будувати світ)</option>
+                        <option value="brawler">⚔️ Арена (дратися та кидати виклики)</option>
+                        <option value="draw">🎨 Малювання (малювати на полотні)</option>
+                        <option value="parkour">🏃 Geometry Dash / Паркур (сам будуєш і проходиш паркур)</option>
+                        <option value="chess">♟️ Шахи 8×8</option>
                     </select>
 
-                    <label><b>Платна сума сундучка / ціна випуску (мінімум 1 ⭐):</b></label>
-                    <input type="number" id="customGameChestAmountInput" placeholder="Мінімум 1 зірочка (наприклад: 20)" min="1" max="100000" value="20" oninput="updateCustomGameCostPreview()">
+                    <label><b>Сума сундучка (0 — безкоштовно, або від 1 ⭐):</b></label>
+                    <input type="number" id="customGameChestAmountInput" placeholder="0 або більше (наприклад: 10)" min="0" max="100000" value="0" oninput="updateCustomGameCostPreview()">
 
                     <p style="font-size: 14px; font-weight: bold; margin: 6px 0 10px 0;">
-                        🧰 Платна ціна випуску (списання автору): <span id="customGamePayPreview">20</span> ⭐ • Сундучок покупця: <span id="customGameBuyerGetsPreview">20</span> ⭐
+                        🧰 Списання зірочок: <span id="customGamePayPreview">0</span> ⭐ • Сундучок: <span id="customGameBuyerGetsPreview">0</span> ⭐
                     </p>
-                    <button onclick="createCustomGame()" style="background: #f39c12;">🧰 Оплатити та випустити гру із сундучком</button>
+                    <button onclick="createCustomGame()" style="background: #00b894;">🚀 Створити і одразу відкрити гру</button>
                 </div>
             </div>
 
             <!-- Підвкладка 3: Ігровий екран -->
             <div id="gameSubStage" class="hidden">
-                <div id="gameStageEmpty" class="item-card">
-                    Обери гру у вкладці <b>«🎮 Каталог ігор»</b> або зі списку створених ігор, щоб відкрити ігровий екран!
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+                    <b id="activeStageTitleLabel" style="font-size:14px;">🕹️ Ігровий екран</b>
+                    <button type="button" onclick="showGameSubtab('play')" class="small-action-btn" style="background:#0984e3;">← До каталогу</button>
                 </div>
 
-                <!-- Екран 1: Бойовики -->
+                <div id="gameStageEmpty" class="item-card">
+                    Обери гру у вкладці <b>«🎮 Каталог ігор»</b> або створи нову у вкладці <b>«🧰 Створити свою гру»</b>!
+                </div>
+
+                <!-- Режим 1: Блоки як у Майнкрафті -->
+                <div id="stageMinecraft" class="game-stage-box hidden">
+                    <h3 style="margin-top:0;">🧱 Блочний світ (Minecraft-режим)</h3>
+                    <p style="font-size:12px; color:var(--text-muted); margin:4px 0;">
+                        Обери матеріал нижче і натискай на клітинки, щоб ставити або прибирати блоки.
+                    </p>
+                    <div class="palette-row" id="mcPalette">
+                        <button type="button" class="palette-btn active-tool" data-mc="grass" onclick="selectMcTool('grass', this)" style="background:#4cd137; color:#111;">🟩 Трава</button>
+                        <button type="button" class="palette-btn" data-mc="stone" onclick="selectMcTool('stone', this)" style="background:#7f8fa6;">🪨 Камінь</button>
+                        <button type="button" class="palette-btn" data-mc="wood" onclick="selectMcTool('wood', this)" style="background:#b3743b;">🪵 Дерево</button>
+                        <button type="button" class="palette-btn" data-mc="gold" onclick="selectMcTool('gold', this)" style="background:#fbc531; color:#111;">🟨 Золото</button>
+                        <button type="button" class="palette-btn" data-mc="neon" onclick="selectMcTool('neon', this)" style="background:#00d2d3; color:#111;">💎 Неон</button>
+                        <button type="button" class="palette-btn" data-mc="erase" onclick="selectMcTool('erase', this)" style="background:#d63031;">⛏️ Зламати</button>
+                    </div>
+                    <div id="mcGrid" class="mc-grid"></div>
+                    <div class="btn-row" style="max-width:460px; margin:8px auto 0 auto;">
+                        <button onclick="resetMcWorld()" style="background:#636e72; font-size:13px;">🔄 Скинути карту</button>
+                        <button onclick="fillMcFloor()" style="background:#0984e3; font-size:13px;">🟩 Заповнити низ</button>
+                    </div>
+                </div>
+
+                <!-- Режим 2: Арена (Драка) -->
                 <div id="stageBrawler" class="game-stage-box hidden">
-                    <h3 style="margin-top:0;">⚔️ Бойовики</h3>
+                    <h3 style="margin-top:0;">⚔️ Арена боїв</h3>
                     <div id="brawlerChallengesList" style="text-align:left; margin-bottom:10px;"></div>
                     <div id="brawlerArenaBox" class="item-card" style="border-left-color:#e84393; text-align:center;">
-                        <p id="brawlerStatusLine" style="font-weight:bold; margin:0 0 8px 0;">Обери учасника та надішли виклик на бій!</p>
+                        <p id="brawlerStatusLine" style="font-weight:bold; margin:0 0 6px 0;">Суперник готовий до бою</p>
+                        <div style="font-size:13px; margin-bottom:8px;">
+                            ❤️ Твоє HP: <b id="arenaPlayerHp">100</b> &nbsp;|&nbsp; 👾 HP ворога: <b id="arenaEnemyHp">100</b>
+                        </div>
                         <div class="btn-row">
-                            <button onclick="sendBrawlerChallenge()" style="background:#e84393;">⚡ Викликати на бій</button>
-                            <button onclick="fightBrawlerRound()" style="background:#00b894;">💥 Провести бій</button>
+                            <button onclick="sendBrawlerChallenge()" style="background:#6c5ce7; font-size:13px;">⚡ Виклик</button>
+                            <button onclick="fightBrawlerRound('strike')" style="background:#e84393; font-size:13px;">👊 Удар</button>
+                            <button onclick="fightBrawlerRound('guard')" style="background:#00b894; font-size:13px;">🛡️ Блок + Контратака</button>
                         </div>
                         <p id="brawlerBattleLog" style="font-size:13px; margin-top:10px; color:var(--text-muted);"></p>
                     </div>
                 </div>
 
-                <!-- Екран 2: Шахи -->
+                <!-- Режим 3: Малювалка -->
+                <div id="stageDraw" class="game-stage-box hidden">
+                    <h3 style="margin-top:0;">🎨 Малювалка</h3>
+                    <div style="display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:6px;">
+                        <label style="font-size:13px;">Колір:
+                            <input type="color" id="drawColorPicker" value="#0984e3" style="width:46px; height:32px; padding:0; margin:0; vertical-align:middle;">
+                        </label>
+                        <label style="font-size:13px;">Товщина:
+                            <input type="range" id="drawSizeRange" min="2" max="24" value="5" style="width:90px; margin:0; vertical-align:middle;">
+                        </label>
+                        <button type="button" onclick="toggleDrawEraser()" id="drawEraserBtn" class="small-action-btn" style="background:#636e72;">🧽 Гумка</button>
+                        <button type="button" onclick="clearDrawCanvas()" class="small-action-btn" style="background:#d63031;">🗑️ Очистити</button>
+                    </div>
+                    <canvas id="drawCanvas"></canvas>
+                </div>
+
+                <!-- Режим 4: Каталог паркуру + Конструктор у стилі Geometry Dash -->
+                <div id="stageParkour" class="game-stage-box hidden">
+                    <h3 style="margin-top:0;">🏃 Паркур та Конструктор (Geometry Dash)</h3>
+                    <p style="font-size:12px; color:var(--text-muted); margin:4px 0;">
+                        Натисни на полотно або <b>Пробіл / ↑</b> для стрибка. У режимі конструктора клікай по клітинках, щоб ставити/прибирати <b>Блок</b> або <b>Шип</b>, а потім натисни <b>«▶️ Грати»</b>!
+                    </p>
+                    <div style="font-size:13px; margin-bottom:6px;">
+                        Спроб: <b id="parkourAttempts">0</b> • Прогрес: <b id="parkourProgress">0%</b> • Статус: <b id="parkourStatus">Готовий</b>
+                    </div>
+
+                    <div class="palette-row">
+                        <button type="button" id="btnParkourPlayMode" class="palette-btn active-tool" onclick="setParkourMode('play')" style="background:#00b894;">▶️ Грати</button>
+                        <button type="button" id="btnParkourBuildBlock" class="palette-btn" onclick="setParkourMode('block')" style="background:#0984e3;">🧱 Конструктор: Блок</button>
+                        <button type="button" id="btnParkourBuildSpike" class="palette-btn" onclick="setParkourMode('spike')" style="background:#ff4757;">🔺 Конструктор: Шип</button>
+                        <button type="button" id="btnParkourErase" class="palette-btn" onclick="setParkourMode('erase')" style="background:#636e72;">🧹 Прибрати</button>
+                    </div>
+
+                    <div class="btn-row" style="max-width:480px; margin:4px auto 6px auto;">
+                        <button type="button" onclick="loadParkourPreset(0)" style="background:#6c5ce7; font-size:12px; padding:7px;">Каталог #1</button>
+                        <button type="button" onclick="loadParkourPreset(1)" style="background:#6c5ce7; font-size:12px; padding:7px;">Каталог #2</button>
+                        <button type="button" onclick="loadParkourPreset(2)" style="background:#6c5ce7; font-size:12px; padding:7px;">Каталог #3</button>
+                        <button type="button" onclick="clearParkourCustom()" style="background:#d63031; font-size:12px; padding:7px;">Порожній</button>
+                    </div>
+
+                    <canvas id="parkourCanvas"></canvas>
+                    <div class="btn-row" style="max-width:480px; margin:6px auto 0 auto;">
+                        <button onclick="jumpParkourPlayer()" style="background:#00cec9; color:#111;">⬆️ Стрибок (Space)</button>
+                        <button onclick="restartParkourRun()" style="background:#0984e3;">🔄 Рестарт спроби</button>
+                    </div>
+                </div>
+
+                <!-- Режим 5: Шахи -->
                 <div id="stageChess" class="game-stage-box hidden">
                     <h3 style="margin-top:0;">♟️ Шахи 8×8</h3>
                     <p id="chessTurnInfo" style="font-weight:bold; margin:4px 0;">Хід: Білі ♙</p>
@@ -1022,32 +1153,6 @@
                         <button onclick="resetChessBoard()" style="background:#636e72; font-size:13px;">🔄 Нова партія</button>
                         <button onclick="finishChessMatch()" style="background:#00b894; font-size:13px;">🏁 Завершити партію</button>
                     </div>
-                </div>
-
-                <!-- Екран 3: Геометрія Ривка -->
-                <div id="stageDash" class="game-stage-box hidden">
-                    <h3 style="margin-top:0;">🔺 Геометрія Ривка</h3>
-                    <p style="font-size:13px; margin:4px 0;">
-                        Рахунок: <b id="dashScore">0</b> • Натисни на екран або <b>Пробіл / ↑</b> для стрибка через шипи!
-                    </p>
-                    <canvas id="dashCanvas"></canvas>
-                    <div class="btn-row" style="max-width:460px; margin:6px auto 0 auto;">
-                        <button onclick="jumpDashPlayer()" style="background:#00cec9; color:#111;">⬆️ Стрибок</button>
-                        <button onclick="startDashGame()" style="background:#0984e3;">▶️ Новий забіг</button>
-                    </div>
-                </div>
-
-            <!-- Екран 5: Ultima Bee -->
-            <div id="stageBee" class="game-stage-box hidden">
-                <h3 style="margin-top:0;">🐝 Ultima Bee (Режим Виживання)</h3>
-                <p style="font-size:13px; margin:4px 0;">
-                    Нектар: <b id="beeScore">0</b> • Рекорд: <b id="beeBestScore">0</b> • Серія: <b id="beeStreak">0</b> • Рівень: <b id="beeLevel">1</b><br>
-                    <span style="font-size:12px; color:var(--text-muted);">Натисни на екран, кнопку або <b>Пробіл / ↑</b> для різкого зльоту!</span>
-                </p>
-                <canvas id="ultimaCanvas" data-bee-canvas="true" style="height:240px;"></canvas>
-                <div class="btn-row" style="max-width:460px; margin:6px auto 0 auto;">
-                    <button onclick="flapBeePlayer()" style="background:#f1c40f; color:#111;">🐝 Зліт</button>
-                    <button onclick="startBeeGame()" style="background:#00b894;">▶️ Новий політ</button>
                 </div>
             </div>
         </div>
@@ -1083,7 +1188,6 @@
     <div id="teacherCard" class="card hidden">
         <h2>📚 Кабінет Вчителя</h2>
 
-        <!-- 0. Безкоштовне дарування подарунків учням від вчителя -->
         <div class="item-card" style="border-left-color: #e84393;">
             <button type="button" class="collapsible-toggle-btn" onclick="toggleTeacherSection('teacherGifts')">
                 <span>🎁 Подарувати подарунок учню (безкоштовно)</span>
@@ -1101,7 +1205,6 @@
             </div>
         </div>
 
-        <!-- 1. Нарахування зірочок за урок -->
         <div class="item-card" style="border-left-color: #f1c40f;">
             <button type="button" class="collapsible-toggle-btn" onclick="toggleTeacherSection('lessonStars')">
                 <span>⭐ Виставити зірки за урок</span>
@@ -1118,7 +1221,6 @@
             </div>
         </div>
 
-        <!-- 2. Тести для учнів -->
         <div class="item-card" style="border-left-color: #6c5ce7;">
             <button type="button" class="collapsible-toggle-btn" onclick="toggleTeacherSection('tests')">
                 <span>🧠 Тести для учнів</span>
@@ -1142,7 +1244,6 @@
             </div>
         </div>
 
-        <!-- 3. Домашнє завдання -->
         <h3 style="margin-top: 20px;">📝 Створити завдання</h3>
         <textarea id="teacherTaskInput" placeholder="Введи завдання для учнів..."></textarea>
         <button type="button" onclick="postTeacherTask()">Опублікувати завдання</button>
@@ -1181,7 +1282,6 @@
         <span class="secret-dot" onclick="triggerEasterEgg()"></span>
     </div>
 
-    <!-- Сповіщення та діалог підтвердження -->
     <div id="customToast" class="custom-toast hidden"></div>
     <div id="confirmOverlay" class="confirm-overlay hidden">
         <div class="confirm-modal">
@@ -1191,7 +1291,6 @@
         </div>
     </div>
 
-    <!-- Модальне вікно детального перегляду профілю учня з рейтингу -->
     <div id="avatarPreviewOverlay" class="confirm-overlay hidden" onclick="if(event.target===this) closeAvatarPreview()">
         <div class="confirm-modal" style="padding-top: 28px; text-align: left;">
             <div style="text-align: center;">
@@ -1232,16 +1331,12 @@
     </div>
 
 <script>
-    // Посилання на Firebase Realtime Database
     const DB_URL = "https://online-school-stars-default-rtdb.europe-west1.firebasedatabase.app/school.json";
     const DEFAULT_TASK_TEXT = "Поки немає завдань від вчителя.";
-    const BUILTIN_GAME_PRICE = 0;
-    const MIN_CUSTOM_GAME_CHEST_PRICE = 1;
     let teacherPassword = "teacher83746nik1209736soloffdggk";
     let currentUser = "";
     let toastTimer = null;
 
-    // Каталог стандартних рамок для магазину
     const SHOP_FRAMES = [
         { id: 'vip', name: '👑 VIP-рамка', price: 1000, borderClass: 'border-vip', hat: '👑', label: 'Ти самий найкращий', desc: 'Корона + золоте сяйво + титул' },
         { id: 'gta6', name: '🎮 Рамка з кепкою GTA 6', price: 650, borderClass: 'border-gta6', hat: 'gta6', label: 'VICE CITY', desc: 'Неоновий вайб + кепка GTA 6' },
@@ -1255,7 +1350,6 @@
         { id: 'fire', name: '🔥 Вогняна рамка', price: 100, borderClass: 'border-fire', desc: 'Палаючий контур' }
     ];
 
-    // Ексклюзивна рамка з Колеса Фортуни
     const FORTUNE_EXCLUSIVE_FRAME = {
         id: 'fortune_jackpot',
         name: '🎰 Джекпот Фортуни',
@@ -1267,7 +1361,6 @@
         desc: 'Рідкісна рамка з Колеса Фортуни'
     };
 
-    // Каталог подарунків (24 подарунки)
     const TG_GIFTS = [
         { id: 'lollipop', icon: '🍭', name: 'Солодкий льодяник', price: 10, bonusStars: 5 },
         { id: 'cocoa', icon: '☕', name: 'Гаряче какао', price: 15, bonusStars: 7 },
@@ -1295,7 +1388,6 @@
         { id: 'legend_comet', icon: '🌠', name: 'Легендарна комета', price: 2500, bonusStars: 1400 }
     ];
 
-    // Сектори Колеса Фортуни
     const WHEEL_SEGMENTS = [
         { label: '+20 ⭐', color: '#00b894', type: 'stars', value: 20 },
         { label: 'Нічого 😅', color: '#636e72', type: 'nothing', value: 0 },
@@ -1309,7 +1401,6 @@
     let currentWheelRotation = 0;
     let isWheelSpinning = false;
 
-    // Початковий стан бази даних
     let db = {
         currentTask: DEFAULT_TASK_TEXT,
         students: {},
@@ -1328,7 +1419,6 @@
     };
     let testDraftOptions = ["", "", "", ""];
 
-    // Тема
     function initTheme() {
         try {
             const saved = localStorage.getItem('school_theme');
@@ -1346,7 +1436,6 @@
     }
     initTheme();
 
-    // Емодзі-шпалери
     function renderEmojiWallpaper(emojiStr) {
         const layer = document.getElementById('emojiWallpaperLayer');
         if (!layer) return;
@@ -1457,7 +1546,7 @@
             if (data && typeof data === 'object') {
                 db = {
                     currentTask: data.currentTask || DEFAULT_TASK_TEXT,
-                    students: data.students || {},
+                    students: (data.students && typeof data.students === 'object') ? data.students : {},
                     submissions: Array.isArray(data.submissions) ? data.submissions : [],
                     generalChat: Array.isArray(data.generalChat) ? data.generalChat : [],
                     tests: Array.isArray(data.tests) ? data.tests : [],
@@ -1465,15 +1554,16 @@
                     customGames: Array.isArray(data.customGames) ? data.customGames : [],
                     battleChallenges: Array.isArray(data.battleChallenges) ? data.battleChallenges : []
                 };
-                Object.values(db.students).forEach(normalizeStudent);
             }
         } catch (error) {
-            if (!Array.isArray(db.lessonStarLogs)) db.lessonStarLogs = [];
-            if (!Array.isArray(db.tests)) db.tests = [];
-            if (!Array.isArray(db.customGames)) db.customGames = [];
-            if (!Array.isArray(db.battleChallenges)) db.battleChallenges = [];
-            Object.values(db.students).forEach(normalizeStudent);
+            console.error("Помилка завантаження з бази:", error);
         }
+        if (!Array.isArray(db.lessonStarLogs)) db.lessonStarLogs = [];
+        if (!Array.isArray(db.tests)) db.tests = [];
+        if (!Array.isArray(db.customGames)) db.customGames = [];
+        if (!Array.isArray(db.battleChallenges)) db.battleChallenges = [];
+        if (!db.students || typeof db.students !== 'object') db.students = {};
+        Object.values(db.students).forEach(normalizeStudent);
     }
 
     async function saveToCloud() {
@@ -1484,7 +1574,7 @@
                 body: JSON.stringify(db)
             });
         } catch (error) {
-            // Локальний стан зберігається навіть без мережі
+            console.error("Помилка збереження в базу:", error);
         }
     }
 
@@ -1523,7 +1613,7 @@
             normalizeStudent(db.students[name]);
         } else {
             db.students[name] = {
-                stars: 0,
+                stars: 100,
                 border: 'none',
                 ownedBorders: [],
                 customFrames: [],
@@ -1625,7 +1715,6 @@
         document.getElementById('menuDropdown').style.display = 'none';
     }
 
-    // Оформлення рамок
     function getFrameConfig(student, borderId) {
         if (!borderId || borderId === 'none') return null;
         if (borderId === FORTUNE_EXCLUSIVE_FRAME.id) return FORTUNE_EXCLUSIVE_FRAME;
@@ -1762,7 +1851,6 @@
         showMessage("Рамку знято!");
     }
 
-    // Магазин та Конструктор рамки
     function showShopSubtab(sub) {
         document.getElementById('shopCatalogSubtab').classList.toggle('hidden', sub !== 'catalog');
         document.getElementById('shopCreatorSubtab').classList.toggle('hidden', sub !== 'creator');
@@ -1813,7 +1901,7 @@
                 wingsEl: document.getElementById('studentWings'),
                 labelEl: document.getElementById('studentCustomLabel')
             });
-            showMessage("Примірка рамки! Натисни «Зняти рамку» або обери куплену.");
+            showMessage("Примірка рамки!");
         });
     }
 
@@ -1842,7 +1930,7 @@
         await saveToCloud();
         updateStudentUI();
         renderShop();
-        showMessage("Рамку куплено! Вона додана у «Куплені рамки».");
+        showMessage("Рамку куплено!");
     }
 
     function getCreatorData() {
@@ -1864,16 +1952,7 @@
         const data = getCreatorData();
         document.getElementById('customFrameTotalPrice').innerText = data.total;
 
-        const fakeCustom = {
-            isCustom: true,
-            color: data.color,
-            glow: data.glow,
-            hat: data.hat,
-            wings: data.wings,
-            label: data.label
-        };
-
-        renderAvatarDecorations({ customFrames: [{ id: 'temp', ...fakeCustom }] }, 'temp', {
+        renderAvatarDecorations({ customFrames: [{ id: 'temp', ...data }] }, 'temp', {
             box: document.getElementById('creatorPreviewAvatar'),
             hatEl: document.getElementById('creatorPreviewHat'),
             wingsEl: document.getElementById('creatorPreviewWings'),
@@ -1897,7 +1976,8 @@
         }
 
         const newId = 'custom_' + Date.now();
-        const newFrame = {
+        st.stars -= data.total;
+        st.customFrames.push({
             id: newId,
             name: frameName,
             color: data.color,
@@ -1906,10 +1986,7 @@
             wings: data.wings,
             label: data.label,
             price: data.total
-        };
-
-        st.stars -= data.total;
-        st.customFrames.push(newFrame);
+        });
         st.ownedBorders.push(newId);
         st.border = newId;
 
@@ -1921,7 +1998,6 @@
         showMessage(`Власну рамку «${frameName}» створено та одягнено!`);
     }
 
-    // Колесо фортуни 🎡
     function drawFortuneWheel() {
         const canvas = document.getElementById('fortuneWheelCanvas');
         if (!canvas) return;
@@ -2044,7 +2120,6 @@
         }, 4300);
     }
 
-    // Досягнення 🎖️
     function computeStudentAchievements(studentName) {
         const st = db.students[studentName];
         if (!st) return [];
@@ -2056,56 +2131,19 @@
         const isFirstPlace = sorted.length > 0 && sorted[0].name === studentName && sorted[0].stars > 0;
 
         return [
-            {
-                id: 'stars_1000',
-                icon: '🌟',
-                title: 'Магнат зірочок',
-                desc: 'Накопичити позначку в 1000 зірочок',
-                unlocked: (st.stars || 0) >= 1000
-            },
-            {
-                id: 'tasks_10',
-                icon: '📚',
-                title: 'Відмінник школи',
-                desc: 'Виконати 10 завдань або тестів',
-                unlocked: (st.tasksCompleted || 0) >= 10
-            },
-            {
-                id: 'rank_1',
-                icon: '🏆',
-                title: 'Король таблиці лідерів',
-                desc: 'Посісти 1 місце в рейтингу учнів',
-                unlocked: isFirstPlace
-            },
-            {
-                id: 'collector',
-                icon: '🎨',
-                title: 'Колекціонер стилю',
-                desc: 'Купити або створити щонайменше 3 рамки',
-                unlocked: (st.ownedBorders || []).length >= 3
-            },
-            {
-                id: 'generous_heart',
-                icon: '🎁',
-                title: 'Щедра душа',
-                desc: 'Отримати або подарувати перший подарунок',
-                unlocked: (st.gifts || []).length >= 1 || (st.giftsSentCount || 0) >= 1
-            },
-            {
-                id: 'gift_collector_5',
-                icon: '🧸',
-                title: 'Колекціонер подарунків',
-                desc: 'Зібрати 5 подарунків у своїй колекції',
-                unlocked: (st.gifts || []).length >= 5
-            }
+            { id: 'stars_1000', icon: '🌟', title: 'Магнат зірочок', desc: 'Накопичити позначку в 1000 зірочок', unlocked: (st.stars || 0) >= 1000 },
+            { id: 'tasks_10', icon: '📚', title: 'Відмінник школи', desc: 'Виконати 10 завдань або тестів', unlocked: (st.tasksCompleted || 0) >= 10 },
+            { id: 'rank_1', icon: '🏆', title: 'Король таблиці лідерів', desc: 'Посісти 1 місце в рейтингу учнів', unlocked: isFirstPlace },
+            { id: 'collector', icon: '🎨', title: 'Колекціонер стилю', desc: 'Купити або створити щонайменше 3 рамки', unlocked: (st.ownedBorders || []).length >= 3 },
+            { id: 'generous_heart', icon: '🎁', title: 'Щедра душа', desc: 'Отримати або подарувати перший подарунок', unlocked: (st.gifts || []).length >= 1 || (st.giftsSentCount || 0) >= 1 },
+            { id: 'gift_collector_5', icon: '🧸', title: 'Колекціонер подарунків', desc: 'Зібрати 5 подарунків у своїй колекції', unlocked: (st.gifts || []).length >= 5 }
         ];
     }
 
     function renderAchievementsTab() {
         if (!currentUser) return;
         const achs = computeStudentAchievements(currentUser);
-        const container = document.getElementById('achievementsList');
-        container.innerHTML = achs.map(a => `
+        document.getElementById('achievementsList').innerHTML = achs.map(a => `
             <div class="ach-card ${a.unlocked ? 'ach-unlocked' : 'ach-locked'}">
                 <div style="font-size: 30px;">${a.icon}</div>
                 <div style="flex: 1;">
@@ -2116,7 +2154,6 @@
         `).join('');
     }
 
-    // Подарунки та переказ зірочок
     let activeGiftSubtab = 'friend';
 
     function showGiftSubtab(sub) {
@@ -2142,7 +2179,6 @@
         showGiftSubtab(activeGiftSubtab);
 
         const others = Object.keys(db.students || {}).filter(n => n !== currentUser);
-
         const transferSelect = document.getElementById('starTransferRecipientSelect');
         const giftSelect = document.getElementById('giftRecipientSelect');
         if (others.length === 0) {
@@ -2154,8 +2190,7 @@
             giftSelect.innerHTML = optionsHtml;
         }
 
-        const selfGrid = document.getElementById('selfGiftCatalogGrid');
-        selfGrid.innerHTML = TG_GIFTS.map(g => `
+        document.getElementById('selfGiftCatalogGrid').innerHTML = TG_GIFTS.map(g => `
             <div class="gift-tile">
                 <span class="gift-icon">${g.icon}</span>
                 <b style="font-size: 13px;">${g.name}</b><br>
@@ -2166,8 +2201,7 @@
             </div>
         `).join('');
 
-        const grid = document.getElementById('giftCatalogGrid');
-        grid.innerHTML = TG_GIFTS.map(g => `
+        document.getElementById('giftCatalogGrid').innerHTML = TG_GIFTS.map(g => `
             <div class="gift-tile">
                 <span class="gift-icon">${g.icon}</span>
                 <b style="font-size: 13px;">${g.name}</b><br>
@@ -2211,7 +2245,6 @@
         const sender = db.students[currentUser];
         const target = db.students[recipient];
         if (!sender || !target) return;
-
         normalizeStudent(sender);
         normalizeStudent(target);
 
@@ -2275,7 +2308,6 @@
         const sender = db.students[currentUser];
         const target = db.students[recipient];
         if (!sender || !target) return;
-
         normalizeStudent(sender);
         normalizeStudent(target);
 
@@ -2303,24 +2335,17 @@
     }
 
     // =========================================================================
-    // РОЗДІЛ «ІГРИ 🎮» (Бойовики, Шахи, Геометрія Ривка, Ультима Бій, Ultima Bee)
+    // РОЗДІЛ «ІГРИ 🎮» (Блоки як у Майнкрафті, Арена, Малювалка, Паркур + Конструктор GD, Шахи)
     // =========================================================================
     let activeGameSubtab = 'play';
-    let dashAnimId = null;
-    let ultimaAnimId = null;
-    let beeAnimId = null;
+    let parkourAnimId = null;
     let chessBoardState = [];
     let selectedChessSquare = null;
     let chessWhiteTurn = true;
-    let activeBrawlerOpponent = "";
-
-    function normalizeCustomChestPrice(rawVal) {
-        const parsed = parseInt(rawVal, 10);
-        if (isNaN(parsed) || parsed < MIN_CUSTOM_GAME_CHEST_PRICE) {
-            return MIN_CUSTOM_GAME_CHEST_PRICE;
-        }
-        return parsed;
-    }
+    let activeBrawlerOpponent = "Спаринг-учасник";
+    let activeChessOpponent = "Тренувальний суперник";
+    let arenaPlayerHp = 100;
+    let arenaEnemyHp = 100;
 
     function showGameSubtab(sub) {
         activeGameSubtab = sub;
@@ -2340,16 +2365,11 @@
     }
 
     function stopGameLoops() {
-        if (dashAnimId) {
-            cancelAnimationFrame(dashAnimId);
-            dashAnimId = null;
+        if (parkourAnimId) {
+            cancelAnimationFrame(parkourAnimId);
+            parkourAnimId = null;
         }
-        if (ultimaAnimId) {
-            cancelAnimationFrame(ultimaAnimId);
-            ultimaAnimId = null;
-        }
-        dashState.running = false;
-        ultimaState.running = false;
+        parkourState.running = false;
     }
 
     function renderGamesTab() {
@@ -2360,7 +2380,7 @@
 
         const others = Object.keys(db.students || {}).filter(n => n !== currentUser);
         const oppHtml = others.length === 0
-            ? `<option value="Спаринг-учасник">Немає інших учасників (обрано спаринг-суперника)</option>`
+            ? `<option value="Спаринг-учасник">Спаринг-суперник (Бот)</option>`
             : others.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)} (⭐ ${db.students[n].stars || 0})</option>`).join('');
 
         document.getElementById('brawlerOpponentSelect').innerHTML = oppHtml;
@@ -2371,36 +2391,40 @@
     }
 
     function updateCustomGameCostPreview() {
-        const inputEl = document.getElementById('customGameChestAmountInput');
-        const amount = normalizeCustomChestPrice(inputEl.value);
+        const raw = parseInt(document.getElementById('customGameChestAmountInput').value, 10);
+        const amount = isNaN(raw) || raw < 0 ? 0 : raw;
         document.getElementById('customGamePayPreview').innerText = amount;
         document.getElementById('customGameBuyerGetsPreview').innerText = amount;
     }
 
     async function createCustomGame() {
         if (!currentUser || !db.students[currentUser]) return;
-        const title = document.getElementById('customGameTitleInput').value.trim();
+        const titleInput = document.getElementById('customGameTitleInput').value.trim();
         const gameType = document.getElementById('customGameTypeSelect').value;
-        const inputEl = document.getElementById('customGameChestAmountInput');
-        const chestAmount = normalizeCustomChestPrice(inputEl.value);
-        inputEl.value = String(chestAmount);
-        updateCustomGameCostPreview();
+        const rawChest = parseInt(document.getElementById('customGameChestAmountInput').value, 10);
+        const chestAmount = isNaN(rawChest) || rawChest < 0 ? 0 : rawChest;
 
-        if (!title) {
-            showMessage("Введіть назву своєї гри!");
-            return;
-        }
+        const defaultTitles = {
+            minecraft: 'Блочний світ',
+            brawler: 'Арена боїв',
+            draw: 'Малювалка',
+            parkour: 'Мій Паркур GD',
+            chess: 'Шахова дуель'
+        };
+        const title = titleInput || (defaultTitles[gameType] || 'Моя гра');
 
         await loadFromCloud();
         const st = db.students[currentUser];
         normalizeStudent(st);
 
-        if (st.stars < chestAmount) {
-            showMessage(`Недостатньо зірочок! Створення платної гри із сундучком на ${chestAmount} ⭐ вимагає щонайменше ${chestAmount} ⭐.`);
+        if (chestAmount > 0 && st.stars < chestAmount) {
+            showMessage(`Недостатньо зірочок! Потрібно ${chestAmount} ⭐, а у вас ${st.stars} ⭐.`);
             return;
         }
 
-        st.stars -= chestAmount;
+        if (chestAmount > 0) {
+            st.stars -= chestAmount;
+        }
 
         if (!Array.isArray(db.customGames)) db.customGames = [];
         db.customGames.push({
@@ -2414,12 +2438,12 @@
 
         await saveToCloud();
         document.getElementById('customGameTitleInput').value = '';
-        document.getElementById('customGameChestAmountInput').value = '20';
-        updateCustomGameCostPreview();
+        document.getElementById('customGameChestAmountInput').value = '0';
         updateStudentUI();
         renderGamesTab();
 
-        showMessage(`🧰 Платну гру «${title}» випущено із сундучком на ${chestAmount} ⭐! З вашого балансу списано ${chestAmount} ⭐.`);
+        showMessage(`✅ Гру «${title}» створено! Списано: ${chestAmount} ⭐. Запускаємо...`);
+        openGameStage(gameType, title);
     }
 
     function renderCustomGamesList() {
@@ -2430,39 +2454,38 @@
         const purchasedIds = Array.isArray(st.purchasedCustomGames) ? st.purchasedCustomGames : [];
 
         if (games.length === 0) {
-            container.innerHTML = `<div class="item-card" style="font-size:13px; color:var(--text-muted);">Платних ігор від учасників поки немає. Створи свою (від ${MIN_CUSTOM_GAME_CHEST_PRICE} ⭐) у вкладці «🧰 Створити свою гру»!</div>`;
+            container.innerHTML = `<div class="item-card" style="font-size:13px; color:var(--text-muted);">Своїх ігор поки немає. Натисни «🧰 Створити свою гру» та зроби свій світ, арену, малювалку чи паркур!</div>`;
             return;
         }
 
         const typeLabels = {
-            brawler: '⚔️ Бойовий / Арена Виклик',
-            chess: '♟️ Шахи 8×8',
-            dash: '🔺 Геометрія Ривка',
-            ultima: '🛸 Ultimate Boy'
+            minecraft: '🧱 Блоки (Minecraft)',
+            brawler: '⚔️ Арена боїв',
+            draw: '🎨 Малювалка',
+            parkour: '🏃 Паркур / Geometry Dash',
+            chess: '♟️ Шахи 8×8'
         };
 
         container.innerHTML = games.map(g => {
-            const chestVal = normalizeCustomChestPrice(g.chestAmount);
+            const chestVal = Math.max(0, parseInt(g.chestAmount, 10) || 0);
             const alreadyBought = purchasedIds.includes(g.id);
             const isCreator = g.creator === currentUser;
 
             let btnHtml = '';
-            if (isCreator) {
-                btnHtml = `<button onclick="openGameStage('${escapeJs(g.gameType)}', '${escapeJs(g.title)}')" style="background:#636e72;">🕹️ Відкрити свою гру</button>`;
-            } else if (alreadyBought) {
-                btnHtml = `<button onclick="openGameStage('${escapeJs(g.gameType)}', '${escapeJs(g.title)}')" style="background:#00b894;">✅ Сундучок отримано — Грати</button>`;
+            if (isCreator || chestVal === 0 || alreadyBought) {
+                btnHtml = `<button onclick="openGameStage('${escapeJs(g.gameType)}', '${escapeJs(g.title)}')" style="background:#00b894;">🕹️ Грати</button>`;
             } else {
-                btnHtml = `<button onclick="buyCustomGameWithChest('${escapeJs(g.id)}')" style="background:#f39c12;">🧰 Купити гру (${chestVal} ⭐) та забрати сундучок (+${chestVal} ⭐)</button>`;
+                btnHtml = `<button onclick="buyCustomGameWithChest('${escapeJs(g.id)}')" style="background:#f39c12;">🧰 Відкрити (${chestVal} ⭐) та забрати сундучок (+${chestVal} ⭐)</button>`;
             }
 
             return `
                 <div class="item-card" style="border-left-color: #f39c12;">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
                         <b>${escapeHtml(g.title)}</b>
-                        <span class="chest-badge">🧰 Платний сундучок: ${chestVal} ⭐</span>
+                        <span class="chest-badge">🧰 Сундучок: ${chestVal} ⭐</span>
                     </div>
                     <div style="font-size:12px; color:var(--text-muted); margin:5px 0 8px 0;">
-                        Автор: <b>${escapeHtml(g.creator)}</b> • Платна ціна: <b>${chestVal} ⭐</b> • Режим: ${typeLabels[g.gameType] || 'Гра'}
+                        Автор: <b>${escapeHtml(g.creator)}</b> • Режим: ${typeLabels[g.gameType] || 'Гра'}
                     </div>
                     ${btnHtml}
                 </div>
@@ -2473,7 +2496,6 @@
     async function buyCustomGameWithChest(gameId) {
         if (!currentUser || !db.students[currentUser]) return;
         await loadFromCloud();
-
         const st = db.students[currentUser];
         normalizeStudent(st);
         const game = (db.customGames || []).find(g => g.id === gameId);
@@ -2482,36 +2504,25 @@
             return;
         }
 
-        if (st.purchasedCustomGames.includes(gameId)) {
-            openGameStage(game.gameType, game.title);
-            return;
+        const chestAmount = Math.max(0, parseInt(game.chestAmount, 10) || 0);
+        if (chestAmount > 0 && !st.purchasedCustomGames.includes(gameId)) {
+            if (st.stars < chestAmount) {
+                showMessage(`Недостатньо зірочок! Потрібно ${chestAmount} ⭐.`);
+                return;
+            }
+            st.stars -= chestAmount;
+            st.stars += chestAmount;
+            st.purchasedCustomGames.push(gameId);
+            await saveToCloud();
+            updateStudentUI();
+            renderGamesTab();
         }
-
-        const chestAmount = normalizeCustomChestPrice(game.chestAmount);
-        if (st.stars < chestAmount) {
-            showMessage(`Недостатньо зірочок для купівлі гри! Потрібно ${chestAmount} ⭐, а у вас ${st.stars} ⭐.`);
-            return;
-        }
-
-        // Покупець оплачує сундучок і отримує зірочки із сундучка собі
-        st.stars -= chestAmount;
-        st.stars += chestAmount;
-        st.purchasedCustomGames.push(gameId);
-        if (!Array.isArray(game.claimedBy)) game.claimedBy = [];
-        game.claimedBy.push(currentUser);
-
-        await saveToCloud();
-        updateStudentUI();
-        renderGamesTab();
-
-        showMessage(`🧰 Ви оплатили гру «${game.title}» (${chestAmount} ⭐) та отримали +${chestAmount} ⭐ із сундучка!`);
         openGameStage(game.gameType, game.title);
     }
 
-    async function launchPaidGame(gameType) {
+    async function launchBuiltinGame(gameType) {
         if (!currentUser || !db.students[currentUser]) return;
         await loadFromCloud();
-
         const st = db.students[currentUser];
         normalizeStudent(st);
         updateStudentUI();
@@ -2520,57 +2531,139 @@
         if (gameType === 'brawler') {
             const sel = document.getElementById('brawlerOpponentSelect').value;
             activeBrawlerOpponent = sel || "Спаринг-учасник";
-            openGameStage('brawler', 'Бойовики');
-            showMessage(`⚔️ Безкоштовний вхід (0 ⭐)! Відкрито Бойовий та Арена Виклик.`);
+            openGameStage('brawler', '⚔️ Арена боїв');
         } else if (gameType === 'chess') {
             const sel = document.getElementById('chessOpponentSelect').value;
             activeChessOpponent = sel || "Тренувальний суперник";
-            openGameStage('chess', 'Шахи');
-            showMessage(`♟️ Безкоштовний вхід (0 ⭐)! Шахівниця готова до партії.`);
-        } else if (gameType === 'dash') {
-            openGameStage('dash', 'Геометрія Ривка');
-            showMessage(`🔺 Безкоштовний вхід (0 ⭐)! Запущено «Геометрію Ривка».`);
-        } else if (gameType === 'ultima') {
-            openGameStage('ultima', 'Ultimate Boy');
-            showMessage(`🛸 Безкоштовний вхід (0 ⭐)! Запущено «Ultimate Boy».`);
+            openGameStage('chess', '♟️ Шахи 8×8');
         }
+    }
+
+    function openParkourPreset() {
+        const idx = parseInt(document.getElementById('parkourPresetSelect').value, 10) || 0;
+        openGameStage('parkour', `🏃 Паркур — Рівень ${idx + 1}`);
+        loadParkourPreset(idx);
     }
 
     function openGameStage(gameType, gameTitle) {
         stopGameLoops();
         showGameSubtab('stage');
-        document.getElementById('gameStageEmpty').classList.add('hidden');
-        document.getElementById('stageBrawler').classList.add('hidden');
-        document.getElementById('stageChess').classList.add('hidden');
-        document.getElementById('stageDash').classList.add('hidden');
-        document.getElementById('stageUltima').classList.add('hidden');
+        document.getElementById('activeStageTitleLabel').innerText = `🕹️ ${gameTitle || 'Ігровий екран'}`;
 
-        if (gameType === 'brawler') {
+        ['gameStageEmpty', 'stageMinecraft', 'stageBrawler', 'stageDraw', 'stageParkour', 'stageChess'].forEach(id => {
+            document.getElementById(id).classList.add('hidden');
+        });
+
+        if (gameType === 'minecraft') {
+            document.getElementById('stageMinecraft').classList.remove('hidden');
+            initMcWorld();
+        } else if (gameType === 'brawler') {
             document.getElementById('stageBrawler').classList.remove('hidden');
+            arenaPlayerHp = 100;
+            arenaEnemyHp = 100;
+            document.getElementById('arenaPlayerHp').innerText = '100';
+            document.getElementById('arenaEnemyHp').innerText = '100';
             renderBrawlerChallenges();
-            document.getElementById('brawlerStatusLine').innerText = `Обраний учасник: ${activeBrawlerOpponent}`;
+            document.getElementById('brawlerStatusLine').innerText = `Бій проти: ${activeBrawlerOpponent}`;
+        } else if (gameType === 'draw') {
+            document.getElementById('stageDraw').classList.remove('hidden');
+            initDrawCanvas();
+        } else if (gameType === 'parkour') {
+            document.getElementById('stageParkour').classList.remove('hidden');
+            if (parkourGrid.length === 0) loadParkourPreset(0);
+            else initParkourCanvas();
         } else if (gameType === 'chess') {
             document.getElementById('stageChess').classList.remove('hidden');
-            document.getElementById('chessOpponentInfo').innerText = `Партія з учасником: ${activeChessOpponent} • Оберіть фігуру та клітинку`;
+            document.getElementById('chessOpponentInfo').innerText = `Партія з учасником: ${activeChessOpponent}`;
             if (chessBoardState.length === 0) resetChessBoard();
             else renderChessBoard();
-        } else if (gameType === 'dash') {
-            document.getElementById('stageDash').classList.remove('hidden');
-            startDashGame();
-        } else if (gameType === 'ultima') {
-            document.getElementById('stageUltima').classList.remove('hidden');
-            startUltimaGame();
         }
     }
 
-    // --- Бойовики: виклики на бій та статус «⏳ В очікуванні...» ---
+    // --- 1. Блочний світ (Minecraft-режим) ---
+    const MC_ROWS = 8;
+    const MC_COLS = 10;
+    let mcGridData = [];
+    let mcSelectedTool = 'grass';
+
+    function initMcWorld() {
+        if (mcGridData.length === 0) {
+            resetMcWorld(true);
+        } else {
+            renderMcGrid();
+        }
+    }
+
+    function resetMcWorld(silent) {
+        mcGridData = [];
+        for (let r = 0; r < MC_ROWS; r++) {
+            const row = [];
+            for (let c = 0; c < MC_COLS; c++) {
+                if (r === MC_ROWS - 2) row.push('grass');
+                else if (r === MC_ROWS - 1) row.push('stone');
+                else row.push('');
+            }
+            mcGridData.push(row);
+        }
+        renderMcGrid();
+        if (!silent) showMessage("🧱 Блочний світ скинуто до базового!");
+    }
+
+    function fillMcFloor() {
+        for (let c = 0; c < MC_COLS; c++) {
+            mcGridData[MC_ROWS - 2][c] = 'grass';
+            mcGridData[MC_ROWS - 1][c] = 'stone';
+        }
+        renderMcGrid();
+        showMessage("🟩 Нижній шар відновлено!");
+    }
+
+    function selectMcTool(tool, btnEl) {
+        mcSelectedTool = tool;
+        document.querySelectorAll('#mcPalette .palette-btn').forEach(b => b.classList.remove('active-tool'));
+        if (btnEl) btnEl.classList.add('active-tool');
+    }
+
+    function renderMcGrid() {
+        const gridEl = document.getElementById('mcGrid');
+        if (!gridEl) return;
+        gridEl.innerHTML = '';
+
+        const icons = {
+            grass: '',
+            stone: '',
+            wood: '🪵',
+            gold: '⭐',
+            neon: '✦'
+        };
+
+        for (let r = 0; r < MC_ROWS; r++) {
+            for (let c = 0; c < MC_COLS; c++) {
+                const cell = document.createElement('div');
+                const val = mcGridData[r][c];
+                cell.className = 'mc-cell' + (val ? ` mc-${val}` : '');
+                cell.textContent = icons[val] || '';
+                cell.onclick = () => {
+                    if (mcSelectedTool === 'erase') {
+                        mcGridData[r][c] = '';
+                    } else {
+                        mcGridData[r][c] = mcSelectedTool;
+                    }
+                    renderMcGrid();
+                };
+                gridEl.appendChild(cell);
+            }
+        }
+    }
+
+    // --- 2. Арена боїв ---
     function renderBrawlerChallenges() {
         const list = document.getElementById('brawlerChallengesList');
         if (!list) return;
         const challenges = Array.isArray(db.battleChallenges) ? db.battleChallenges : [];
 
         if (challenges.length === 0) {
-            list.innerHTML = `<div class="item-card" style="font-size:12px; color:var(--text-muted);">Викликів на бій поки немає. Натисни «Викликати на бій»!</div>`;
+            list.innerHTML = `<div class="item-card" style="font-size:12px; color:var(--text-muted);">Викликів поки немає — натисни «⚡ Виклик» або бийся одразу на арені!</div>`;
             return;
         }
 
@@ -2582,10 +2675,10 @@
                     <b>⚔️ ${escapeHtml(ch.challenger)}</b> викликає <b>${escapeHtml(ch.opponent)}</b><br>
                     ${isWaiting
                         ? `<span class="status-waiting">⏳ В очікуванні...</span>`
-                        : `<span style="color:#00b894; font-weight:bold;">✅ Завершено: ${escapeHtml(ch.resultText || 'Бій проведено')}</span>`
+                        : `<span style="color:#00b894; font-weight:bold;">✅ ${escapeHtml(ch.resultText || 'Бій проведено')}</span>`
                     }
                     ${isWaiting
-                        ? `<div style="margin-top:8px;"><button onclick="acceptBrawlerChallenge(${realIdx})" style="background:#00b894; padding:7px; font-size:12px;">🥊 Прийняти виклик та провести бій</button></div>`
+                        ? `<div style="margin-top:8px;"><button onclick="acceptBrawlerChallenge(${realIdx})" style="background:#00b894; padding:7px; font-size:12px;">🥊 Прийняти виклик</button></div>`
                         : ''
                     }
                 </div>
@@ -2611,7 +2704,7 @@
         await saveToCloud();
         renderBrawlerChallenges();
         document.getElementById('brawlerStatusLine').innerText = `⏳ Виклик для ${target} — В очікуванні...`;
-        showMessage(`⚔️ Виклик на бій для ${target} створено! Статус: ⏳ В очікуванні...`);
+        showMessage(`⚔️ Виклик для ${target} надіслано!`);
     }
 
     async function acceptBrawlerChallenge(idx) {
@@ -2619,7 +2712,7 @@
         const ch = db.battleChallenges[idx];
         if (!ch) return;
 
-        const win = Math.random() >= 0.4;
+        const win = Math.random() >= 0.35;
         const st = db.students[currentUser];
         if (st) {
             normalizeStudent(st);
@@ -2637,27 +2730,385 @@
         showMessage(ch.resultText);
     }
 
-    async function fightBrawlerRound() {
-        await loadFromCloud();
-        const st = db.students[currentUser];
-        if (!st) return;
-        normalizeStudent(st);
+    async function fightBrawlerRound(actionType) {
+        if (arenaPlayerHp <= 0 || arenaEnemyHp <= 0) {
+            arenaPlayerHp = 100;
+            arenaEnemyHp = 100;
+        }
 
-        const win = Math.random() >= 0.35;
-        const reward = win ? 15 : 0;
-        if (win) st.stars += reward;
+        const playerDmg = actionType === 'guard' ? 14 : (18 + Math.floor(Math.random() * 12));
+        const enemyRaw = 12 + Math.floor(Math.random() * 14);
+        const enemyDmg = actionType === 'guard' ? Math.max(2, Math.floor(enemyRaw * 0.35)) : enemyRaw;
 
-        const logText = win
-            ? `💥 Перемога у бою проти ${activeBrawlerOpponent}! Нараховано +${reward} ⭐!`
-            : `🛡️ ${activeBrawlerOpponent} відбив атаку! Спробуй ще раз провести бій.`;
+        arenaEnemyHp = Math.max(0, arenaEnemyHp - playerDmg);
+        arenaPlayerHp = Math.max(0, arenaPlayerHp - enemyDmg);
 
-        await saveToCloud();
-        updateStudentUI();
+        document.getElementById('arenaPlayerHp').innerText = String(arenaPlayerHp);
+        document.getElementById('arenaEnemyHp').innerText = String(arenaEnemyHp);
+
+        let logText = actionType === 'guard'
+            ? `🛡️ Ти заблокував атаку і контратакував на ${playerDmg} шкоди (ворог вдарив на ${enemyDmg}).`
+            : `👊 Ти завдав ${playerDmg} шкоди ${activeBrawlerOpponent} (у відповідь ${enemyDmg} шкоди).`;
+
+        if (arenaEnemyHp <= 0) {
+            await loadFromCloud();
+            const st = db.students[currentUser];
+            if (st) {
+                normalizeStudent(st);
+                st.stars += 15;
+                await saveToCloud();
+                updateStudentUI();
+            }
+            logText = `🏆 Перемога на арені над ${activeBrawlerOpponent}! Отримано +15 ⭐!`;
+            showMessage(logText);
+        } else if (arenaPlayerHp <= 0) {
+            logText = `💥 ${activeBrawlerOpponent} переміг у цьому раунді. Натисни удар або блок для нового бою!`;
+            showMessage("Арена скинута — можна почати новий бій!");
+        }
+
         document.getElementById('brawlerBattleLog').innerText = logText;
-        showMessage(logText);
     }
 
-    // --- Шахи: інтерактивна дошка 8x8 ---
+    // --- 3. Малювалка ---
+    let isDrawing = false;
+    let drawEraser = false;
+
+    function initDrawCanvas() {
+        const canvas = document.getElementById('drawCanvas');
+        if (!canvas) return;
+        canvas.width = 480;
+        canvas.height = 250;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const getPos = (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: ((clientX - rect.left) / rect.width) * canvas.width,
+                y: ((clientY - rect.top) / rect.height) * canvas.height
+            };
+        };
+
+        const startDraw = (e) => {
+            isDrawing = true;
+            const pos = getPos(e);
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+        };
+
+        const moveDraw = (e) => {
+            if (!isDrawing) return;
+            e.preventDefault();
+            const pos = getPos(e);
+            const color = drawEraser ? '#ffffff' : document.getElementById('drawColorPicker').value;
+            const size = parseInt(document.getElementById('drawSizeRange').value, 10) || 5;
+            ctx.strokeStyle = color;
+            ctx.lineWidth = size;
+            ctx.lineCap = 'round';
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+        };
+
+        const endDraw = () => {
+            isDrawing = false;
+            ctx.beginPath();
+        };
+
+        canvas.onmousedown = startDraw;
+        canvas.onmousemove = moveDraw;
+        window.addEventListener('mouseup', endDraw);
+        canvas.ontouchstart = startDraw;
+        canvas.ontouchmove = moveDraw;
+        canvas.ontouchend = endDraw;
+    }
+
+    function toggleDrawEraser() {
+        drawEraser = !drawEraser;
+        const btn = document.getElementById('drawEraserBtn');
+        btn.style.background = drawEraser ? '#00b894' : '#636e72';
+        btn.innerText = drawEraser ? '🧽 Гумка (УВІМК)' : '🧽 Гумка';
+    }
+
+    function clearDrawCanvas() {
+        const canvas = document.getElementById('drawCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    // --- 4. Паркур та Конструктор у стилі Geometry Dash ---
+    const PK_ROWS = 7;
+    const PK_COLS = 36;
+    const PK_TILE = 28;
+    let parkourGrid = [];
+    let parkourMode = 'play';
+    let parkourAttempts = 0;
+
+    let parkourState = {
+        running: false,
+        px: 56,
+        py: 0,
+        vy: 0,
+        onGround: false,
+        camX: 0
+    };
+
+    function buildDefaultParkourGrid(presetIdx) {
+        const grid = Array.from({ length: PK_ROWS }, () => Array(PK_COLS).fill(''));
+        for (let c = 0; c < PK_COLS; c++) {
+            const isGap = (presetIdx === 1 && (c === 11 || c === 22)) || (presetIdx === 2 && (c === 9 || c === 18 || c === 27));
+            if (!isGap) {
+                grid[PK_ROWS - 1][c] = 'block';
+            }
+        }
+
+        if (presetIdx === 0) {
+            grid[PK_ROWS - 2][7] = 'spike';
+            grid[PK_ROWS - 3][13] = 'block';
+            grid[PK_ROWS - 3][14] = 'block';
+            grid[PK_ROWS - 2][20] = 'spike';
+            grid[PK_ROWS - 2][21] = 'spike';
+            grid[PK_ROWS - 4][26] = 'block';
+            grid[PK_ROWS - 4][27] = 'block';
+        } else if (presetIdx === 1) {
+            grid[PK_ROWS - 2][6] = 'spike';
+            grid[PK_ROWS - 3][14] = 'block';
+            grid[PK_ROWS - 4][15] = 'block';
+            grid[PK_ROWS - 2][18] = 'spike';
+            grid[PK_ROWS - 3][25] = 'block';
+            grid[PK_ROWS - 4][25] = 'spike';
+        } else {
+            grid[PK_ROWS - 2][5] = 'spike';
+            grid[PK_ROWS - 2][6] = 'spike';
+            grid[PK_ROWS - 3][12] = 'block';
+            grid[PK_ROWS - 4][13] = 'block';
+            grid[PK_ROWS - 5][13] = 'spike';
+            grid[PK_ROWS - 3][21] = 'block';
+            grid[PK_ROWS - 4][22] = 'block';
+            grid[PK_ROWS - 2][30] = 'spike';
+        }
+
+        grid[PK_ROWS - 2][PK_COLS - 2] = 'finish';
+        return grid;
+    }
+
+    function loadParkourPreset(idx) {
+        parkourGrid = buildDefaultParkourGrid(idx);
+        parkourAttempts = 0;
+        document.getElementById('parkourAttempts').innerText = '0';
+        setParkourMode('play');
+        initParkourCanvas();
+        showMessage(`🏃 Завантажено рівень паркуру #${idx + 1}!`);
+    }
+
+    function clearParkourCustom() {
+        parkourGrid = Array.from({ length: PK_ROWS }, () => Array(PK_COLS).fill(''));
+        for (let c = 0; c < PK_COLS; c++) {
+            parkourGrid[PK_ROWS - 1][c] = 'block';
+        }
+        parkourGrid[PK_ROWS - 2][PK_COLS - 2] = 'finish';
+        setParkourMode('block');
+        initParkourCanvas();
+        showMessage("🧱 Порожня траса готова — клікай по сітці, щоб ставити блоки та шипи!");
+    }
+
+    function setParkourMode(mode) {
+        parkourMode = mode;
+        document.getElementById('btnParkourPlayMode').classList.toggle('active-tool', mode === 'play');
+        document.getElementById('btnParkourBuildBlock').classList.toggle('active-tool', mode === 'block');
+        document.getElementById('btnParkourBuildSpike').classList.toggle('active-tool', mode === 'spike');
+        document.getElementById('btnParkourErase').classList.toggle('active-tool', mode === 'erase');
+
+        if (mode !== 'play') {
+            stopGameLoops();
+            document.getElementById('parkourStatus').innerText = 'Редактор';
+            drawParkourFrame();
+        } else {
+            restartParkourRun();
+        }
+    }
+
+    function initParkourCanvas() {
+        const canvas = document.getElementById('parkourCanvas');
+        if (!canvas) return;
+        canvas.width = 480;
+        canvas.height = PK_ROWS * PK_TILE;
+
+        canvas.onclick = (e) => {
+            if (parkourMode === 'play') {
+                jumpParkourPlayer();
+                return;
+            }
+            const rect = canvas.getBoundingClientRect();
+            const clickX = ((e.clientX - rect.left) / rect.width) * canvas.width + parkourState.camX;
+            const clickY = ((e.clientY - rect.top) / rect.height) * canvas.height;
+            const col = Math.floor(clickX / PK_TILE);
+            const row = Math.floor(clickY / PK_TILE);
+            if (row >= 0 && row < PK_ROWS && col >= 0 && col < PK_COLS) {
+                if (parkourMode === 'erase') parkourGrid[row][col] = '';
+                else parkourGrid[row][col] = parkourMode;
+                drawParkourFrame();
+            }
+        };
+
+        restartParkourRun();
+    }
+
+    function restartParkourRun() {
+        stopGameLoops();
+        parkourAttempts += 1;
+        document.getElementById('parkourAttempts').innerText = String(parkourAttempts);
+        document.getElementById('parkourStatus').innerText = 'Біжимо!';
+        document.getElementById('parkourProgress').innerText = '0%';
+
+        parkourState = {
+            running: true,
+            px: 56,
+            py: (PK_ROWS - 2) * PK_TILE,
+            vy: 0,
+            onGround: true,
+            camX: 0
+        };
+        loopParkourGame();
+    }
+
+    function jumpParkourPlayer() {
+        if (!parkourState.running || parkourMode !== 'play') return;
+        if (parkourState.onGround) {
+            parkourState.vy = -10.2;
+            parkourState.onGround = false;
+        }
+    }
+
+    function loopParkourGame() {
+        const canvas = document.getElementById('parkourCanvas');
+        if (!canvas || !parkourState.running) return;
+
+        const size = 22;
+        const speed = 3.8;
+        parkourState.camX += speed;
+        const worldX = parkourState.camX + parkourState.px;
+
+        parkourState.vy += 0.56;
+        parkourState.py += parkourState.vy;
+        parkourState.onGround = false;
+
+        const leftCol = Math.floor((worldX + 3) / PK_TILE);
+        const rightCol = Math.floor((worldX + size - 3) / PK_TILE);
+
+        for (let c = leftCol; c <= rightCol; c++) {
+            if (c < 0 || c >= PK_COLS) continue;
+            for (let r = 0; r < PK_ROWS; r++) {
+                const cell = parkourGrid[r][c];
+                if (!cell) continue;
+                const tileX = c * PK_TILE;
+                const tileY = r * PK_TILE;
+
+                if (cell === 'finish') {
+                    if (worldX + size > tileX && worldX < tileX + PK_TILE && parkourState.py + size > tileY && parkourState.py < tileY + PK_TILE) {
+                        parkourState.running = false;
+                        document.getElementById('parkourProgress').innerText = '100%';
+                        document.getElementById('parkourStatus').innerText = 'ФІНІШ! 🏆';
+                        showMessage("🏆 Вітаємо! Ти пройшов паркур до фінішу!");
+                        drawParkourFrame();
+                        return;
+                    }
+                } else if (cell === 'spike') {
+                    if (worldX + size - 5 > tileX + 6 && worldX + 5 < tileX + PK_TILE - 6 && parkourState.py + size - 3 > tileY + PK_TILE - 16) {
+                        parkourState.running = false;
+                        document.getElementById('parkourStatus').innerText = 'Шип! 💥';
+                        showMessage("💥 Зачепив шип! Натисни «Рестарт спроби».");
+                        drawParkourFrame();
+                        return;
+                    }
+                } else if (cell === 'block') {
+                    if (parkourState.vy >= 0 && worldX + size - 4 > tileX && worldX + 4 < tileX + PK_TILE && parkourState.py + size >= tileY && parkourState.py + size <= tileY + 14) {
+                        parkourState.py = tileY - size;
+                        parkourState.vy = 0;
+                        parkourState.onGround = true;
+                    }
+                }
+            }
+        }
+
+        if (parkourState.py > PK_ROWS * PK_TILE) {
+            parkourState.running = false;
+            document.getElementById('parkourStatus').innerText = 'Провал! ⬇️';
+            showMessage("⬇️ Впав у прірву! Спробуй ще раз.");
+            drawParkourFrame();
+            return;
+        }
+
+        const maxDist = (PK_COLS - 2) * PK_TILE;
+        const pct = Math.max(0, Math.min(100, Math.round((worldX / maxDist) * 100)));
+        document.getElementById('parkourProgress').innerText = `${pct}%`;
+
+        drawParkourFrame();
+        parkourAnimId = requestAnimationFrame(loopParkourGame);
+    }
+
+    function drawParkourFrame() {
+        const canvas = document.getElementById('parkourCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = '#12172a';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+        ctx.lineWidth = 1;
+        for (let r = 0; r <= PK_ROWS; r++) {
+            ctx.beginPath();
+            ctx.moveTo(0, r * PK_TILE);
+            ctx.lineTo(canvas.width, r * PK_TILE);
+            ctx.stroke();
+        }
+        for (let c = 0; c < PK_COLS; c++) {
+            const sx = c * PK_TILE - parkourState.camX;
+            if (sx < -PK_TILE || sx > canvas.width + PK_TILE) continue;
+            ctx.beginPath();
+            ctx.moveTo(sx, 0);
+            ctx.lineTo(sx, canvas.height);
+            ctx.stroke();
+
+            for (let r = 0; r < PK_ROWS; r++) {
+                const cell = parkourGrid[r][c];
+                if (!cell) continue;
+                const sy = r * PK_TILE;
+
+                if (cell === 'block') {
+                    ctx.fillStyle = '#0984e3';
+                    ctx.fillRect(sx + 1, sy + 1, PK_TILE - 2, PK_TILE - 2);
+                    ctx.strokeStyle = '#74b9ff';
+                    ctx.strokeRect(sx + 2, sy + 2, PK_TILE - 4, PK_TILE - 4);
+                } else if (cell === 'spike') {
+                    ctx.fillStyle = '#ff4757';
+                    ctx.beginPath();
+                    ctx.moveTo(sx + 3, sy + PK_TILE);
+                    ctx.lineTo(sx + PK_TILE / 2, sy + 8);
+                    ctx.lineTo(sx + PK_TILE - 3, sy + PK_TILE);
+                    ctx.closePath();
+                    ctx.fill();
+                } else if (cell === 'finish') {
+                    ctx.fillStyle = '#00b894';
+                    ctx.fillRect(sx + 4, sy + 2, PK_TILE - 8, PK_TILE - 2);
+                }
+            }
+        }
+
+        ctx.fillStyle = '#f1c40f';
+        ctx.fillRect(parkourState.px, parkourState.py, 22, 22);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(parkourState.px, parkourState.py, 22, 22);
+    }
+
+    // --- 5. Шахи 8x8 ---
     const INITIAL_CHESS_BOARD = [
         ['♜','♞','♝','♛','♚','♝','♞','♜'],
         ['♟','♟','♟','♟','♟','♟','♟','♟'],
@@ -2750,603 +3201,9 @@
 
     function finishChessMatch() {
         resetChessBoard();
-        showMessage("🏁 Шахову партію завершено! Можна почати нову гру.");
+        showMessage("🏁 Шахову партію завершено!");
     }
 
-    // --- Геометрія Ривка (оригінальний аркадний стрибунець через шипи) ---
-    let dashState = {
-        running: false,
-        playerY: 156,
-        vy: 0,
-        obstacles: [],
-        score: 0,
-        frameCount: 0
-    };
-
-    function startDashGame() {
-        stopGameLoops();
-        const canvas = document.getElementById('dashCanvas');
-        if (!canvas) return;
-        canvas.width = 460;
-        canvas.height = 220;
-        canvas.onclick = () => jumpDashPlayer();
-
-        dashState = {
-            running: true,
-            playerY: 156,
-            vy: 0,
-            obstacles: [{ x: 440, w: 24, h: 30 }],
-            score: 0,
-            frameCount: 0
-        };
-        document.getElementById('dashScore').innerText = '0';
-        loopDashGame();
-    }
-
-    function jumpDashPlayer() {
-        if (!dashState.running) return;
-        if (dashState.playerY >= 154) {
-            dashState.vy = -10.5;
-        }
-    }
-
-    function loopDashGame() {
-        const canvas = document.getElementById('dashCanvas');
-        if (!canvas || !dashState.running) return;
-        const ctx = canvas.getContext('2d');
-
-        dashState.frameCount++;
-        dashState.vy += 0.58;
-        dashState.playerY += dashState.vy;
-        if (dashState.playerY > 156) {
-            dashState.playerY = 156;
-            dashState.vy = 0;
-        }
-
-        if (dashState.frameCount % 78 === 0) {
-            dashState.obstacles.push({ x: 470, w: 22, h: 28 });
-        }
-
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = '#2d3436';
-        ctx.fillRect(0, 184, canvas.width, 36);
-        ctx.fillStyle = '#00cec9';
-        ctx.fillRect(0, 182, canvas.width, 3);
-
-        ctx.fillStyle = '#f1c40f';
-        ctx.fillRect(60, dashState.playerY, 28, 28);
-
-        for (let i = dashState.obstacles.length - 1; i >= 0; i--) {
-            const ob = dashState.obstacles[i];
-            ob.x -= 5.2;
-
-            ctx.fillStyle = '#ff4757';
-            ctx.beginPath();
-            ctx.moveTo(ob.x, 184);
-            ctx.lineTo(ob.x + ob.w / 2, 184 - ob.h);
-            ctx.lineTo(ob.x + ob.w, 184);
-            ctx.closePath();
-            ctx.fill();
-
-            if (60 + 24 > ob.x + 4 && 60 + 4 < ob.x + ob.w - 4 && dashState.playerY + 28 > 184 - ob.h + 4) {
-                dashState.running = false;
-                showMessage(`💥 Зіткнення! Рахунок у «Геометрії Ривка»: ${dashState.score}`);
-                return;
-            }
-
-            if (ob.x + ob.w < 0) {
-                dashState.obstacles.splice(i, 1);
-                dashState.score += 1;
-                document.getElementById('dashScore').innerText = String(dashState.score);
-            }
-        }
-
-        dashAnimId = requestAnimationFrame(loopDashGame);
-    }
-
-    // --- Ультима Бій (оригінальний аркадний аренний бій / шутер) ---
-    let ultimaState = {
-        running: false,
-        px: 230,
-        py: 125,
-        hp: 100,
-        score: 0,
-        bullets: [],
-        enemies: [],
-        keys: {},
-        frame: 0
-    };
-
-    function startUltimaGame() {
-        stopGameLoops();
-        const canvas = document.getElementById('ultimaCanvas');
-        if (!canvas) return;
-        canvas.width = 460;
-        canvas.height = 250;
-        canvas.onclick = () => fireUltimaShot();
-
-        ultimaState = {
-            running: true,
-            px: 230,
-            py: 125,
-            hp: 100,
-            score: 0,
-            bullets: [],
-            enemies: [{ x: 40, y: 40, hp: 2 }, { x: 410, y: 200, hp: 2 }],
-            keys: {},
-            frame: 0
-        };
-        document.getElementById('ultimaScore').innerText = '0';
-        document.getElementById('ultimaHp').innerText = '100';
-        loopUltimaGame();
-    }
-
-    function fireUltimaShot() {
-        if (!ultimaState.running) return;
-        ultimaState.bullets.push({ x: ultimaState.px + 14, y: ultimaState.py, vx: 7.5, vy: 0 });
-        ultimaState.bullets.push({ x: ultimaState.px - 14, y: ultimaState.py, vx: -7.5, vy: 0 });
-    }
-
-    function loopUltimaGame() {
-        const canvas = document.getElementById('ultimaCanvas');
-        if (!canvas || !ultimaState.running) return;
-        const ctx = canvas.getContext('2d');
-        ultimaState.frame++;
-
-        const speed = 3.6;
-        if (ultimaState.keys['ArrowLeft'] || ultimaState.keys['KeyA']) ultimaState.px -= speed;
-        if (ultimaState.keys['ArrowRight'] || ultimaState.keys['KeyD']) ultimaState.px += speed;
-        if (ultimaState.keys['ArrowUp'] || ultimaState.keys['KeyW']) ultimaState.py -= speed;
-        if (ultimaState.keys['ArrowDown'] || ultimaState.keys['KeyS']) ultimaState.py += speed;
-
-        ultimaState.px = Math.max(16, Math.min(canvas.width - 16, ultimaState.px));
-        ultimaState.py = Math.max(16, Math.min(canvas.height - 16, ultimaState.py));
-
-        if (ultimaState.frame % 95 === 0 && ultimaState.enemies.length < 7) {
-            const side = Math.random() > 0.5;
-            ultimaState.enemies.push({
-                x: side ? 20 : canvas.width - 20,
-                y: 25 + Math.random() * (canvas.height - 50),
-                hp: 2
-            });
-        }
-
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        ctx.fillStyle = '#00b894';
-        ctx.beginPath();
-        ctx.arc(ultimaState.px, ultimaState.py, 14, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#ffeaa7';
-        for (let i = ultimaState.bullets.length - 1; i >= 0; i--) {
-            const b = ultimaState.bullets[i];
-            b.x += b.vx;
-            b.y += b.vy;
-            ctx.fillRect(b.x - 4, b.y - 3, 8, 6);
-            if (b.x < 0 || b.x > canvas.width) ultimaState.bullets.splice(i, 1);
-        }
-
-        for (let j = ultimaState.enemies.length - 1; j >= 0; j--) {
-            const en = ultimaState.enemies[j];
-            const dx = ultimaState.px - en.x;
-            const dy = ultimaState.py - en.y;
-            const dist = Math.hypot(dx, dy) || 1;
-            en.x += (dx / dist) * 1.45;
-            en.y += (dy / dist) * 1.45;
-
-            ctx.fillStyle = '#ff4757';
-            ctx.beginPath();
-            ctx.arc(en.x, en.y, 13, 0, Math.PI * 2);
-            ctx.fill();
-
-            for (let bIdx = ultimaState.bullets.length - 1; bIdx >= 0; bIdx--) {
-                const b = ultimaState.bullets[bIdx];
-                if (Math.hypot(b.x - en.x, b.y - en.y) < 17) {
-                    ultimaState.bullets.splice(bIdx, 1);
-                    en.hp -= 1;
-                    if (en.hp <= 0) {
-                        ultimaState.enemies.splice(j, 1);
-                        ultimaState.score += 10;
-                        document.getElementById('ultimaScore').innerText = String(ultimaState.score);
-                    }
-                    break;
-                }
-            }
-
-            if (ultimaState.enemies[j] && dist < 24) {
-                ultimaState.hp -= 20;
-                ultimaState.enemies.splice(j, 1);
-                document.getElementById('ultimaHp').innerText = String(Math.max(0, ultimaState.hp));
-                if (ultimaState.hp <= 0) {
-                    ultimaState.running = false;
-                    showMessage(`🛸 Бій у «Ультима Бій» завершено! Очки: ${ultimaState.score}`);
-                    return;
-                }
-            }
-        }
-
-        ultimaAnimId = requestAnimationFrame(loopUltimaGame);
-    }
-
-    // --- Гра 5: Ultima Bee (Суперскладний аркадний режим з інерцією, рухомими шипами та небезпеками) ---
-    let beeState = {
-        running: false,
-        x: 84,
-        y: 120,
-        vy: 0,
-        score: 0,
-        bestScore: 0,
-        streak: 0,
-        level: 1,
-        obstacles: [],
-        nectars: [],
-        hazards: [],
-        frame: 0,
-        wingPhase: 0
-    };
-
-    function loadBeeBestScore() {
-        try {
-            const saved = localStorage.getItem('ultima_bee_best_score');
-            return saved ? Math.max(0, parseInt(saved, 10) || 0) : 0;
-        } catch (e) {
-            return 0;
-        }
-    }
-
-    function saveBeeBestScore(val) {
-        try {
-            localStorage.setItem('ultima_bee_best_score', String(Math.max(0, val)));
-        } catch (e) {}
-    }
-
-    function updateBeeHud() {
-        const scoreEl = document.getElementById('beeScore');
-        const bestEl = document.getElementById('beeBestScore');
-        const streakEl = document.getElementById('beeStreak');
-        const levelEl = document.getElementById('beeLevel');
-        if (scoreEl) scoreEl.innerText = String(beeState.score);
-        if (bestEl) bestEl.innerText = String(beeState.bestScore);
-        if (streakEl) streakEl.innerText = String(beeState.streak);
-        if (levelEl) levelEl.innerText = String(beeState.level);
-    }
-
-    function getBeeCanvas() {
-        return document.querySelector('#stageBee canvas[data-bee-canvas="true"]');
-    }
-
-    function startBeeGame() {
-        stopGameLoops();
-        const canvas = getBeeCanvas();
-        if (!canvas) return;
-        canvas.width = 460;
-        canvas.height = 240;
-        canvas.onclick = () => flapBeePlayer();
-
-        const savedBest = loadBeeBestScore();
-        beeState = {
-            running: true,
-            x: 84,
-            y: 120,
-            vy: -5.8,
-            score: 0,
-            bestScore: savedBest,
-            streak: 0,
-            level: 1,
-            obstacles: [],
-            nectars: [],
-            hazards: [],
-            frame: 0,
-            wingPhase: 0
-        };
-        updateBeeHud();
-        loopBeeGame();
-    }
-
-    function flapBeePlayer() {
-        if (!beeState.running) return;
-        // Різкий імпульс зльоту з урахуванням поточної інерції падіння
-        beeState.vy = beeState.vy > 0 ? -7.4 : Math.max(-9.2, beeState.vy * 0.35 - 6.8);
-    }
-
-    function drawSpikedWall(ctx, x, w, topY, bottomY, isTop) {
-        if (bottomY <= topY) return;
-        ctx.fillStyle = '#263238';
-        ctx.fillRect(x, topY, w, bottomY - topY);
-
-        // Колючі шипи вздовж краю коридору
-        const spikeCount = Math.max(2, Math.floor(w / 8));
-        const spikeW = w / spikeCount;
-        const spikeH = 9;
-        ctx.fillStyle = '#ff4757';
-
-        for (let i = 0; i < spikeCount; i++) {
-            const sx = x + i * spikeW;
-            ctx.beginPath();
-            if (isTop) {
-                ctx.moveTo(sx, bottomY);
-                ctx.lineTo(sx + spikeW / 2, bottomY + spikeH);
-                ctx.lineTo(sx + spikeW, bottomY);
-            } else {
-                ctx.moveTo(sx, topY);
-                ctx.lineTo(sx + spikeW / 2, topY - spikeH);
-                ctx.lineTo(sx + spikeW, topY);
-            }
-            ctx.closePath();
-            ctx.fill();
-        }
-    }
-
-    function loopBeeGame() {
-        const canvas = getBeeCanvas();
-        if (!canvas || !beeState.running) return;
-        const ctx = canvas.getContext('2d');
-
-        beeState.frame++;
-        beeState.wingPhase += 0.55;
-
-        // Наростання складності та швидкості з кожним рівнем
-        beeState.level = 1 + Math.floor(beeState.score / 5);
-        const speed = Math.min(8.2, 4.1 + (beeState.level - 1) * 0.42);
-        const gravity = Math.min(0.62, 0.43 + (beeState.level - 1) * 0.02);
-        const gapHeight = Math.max(58, 92 - (beeState.level - 1) * 4.2);
-
-        // Реалістична інерція польоту бджоли
-        beeState.vy = Math.min(9.5, beeState.vy + gravity);
-        beeState.y += beeState.vy;
-
-        // Строгіший за візуальний розмір хітбокс (радіус 8.5px замість візуального 14px)
-        const hitboxRadius = 8.5;
-
-        if (beeState.y - hitboxRadius < 4 || beeState.y + hitboxRadius > canvas.height - 4) {
-            beeState.running = false;
-            showMessage(`💥 Бджілка розбилася об межу арени! Нектар: ${beeState.score} | Серія: ${beeState.streak}`);
-            return;
-        }
-
-        // Генерація вузьких та рухомих/зміщених вертикальних шипастих преград
-        const spawnInterval = Math.max(54, 86 - (beeState.level - 1) * 3);
-        if (beeState.frame % spawnInterval === 0 || beeState.obstacles.length === 0) {
-            const minCenter = 38 + gapHeight / 2;
-            const maxCenter = canvas.height - 38 - gapHeight / 2;
-            const baseCenter = minCenter + Math.random() * Math.max(10, maxCenter - minCenter);
-            const isMoving = beeState.level >= 2 && Math.random() < Math.min(0.85, 0.35 + beeState.level * 0.08);
-            const moveAmp = isMoving ? Math.min(34, 12 + beeState.level * 3.2) : 0;
-
-            const obs = {
-                x: canvas.width + 20,
-                w: 28,
-                baseCenter,
-                centerY: baseCenter,
-                gap: gapHeight,
-                moveAmp,
-                moveSpeed: 0.045 + Math.min(0.06, beeState.level * 0.006),
-                phase: Math.random() * Math.PI * 2,
-                passed: false
-            };
-            beeState.obstacles.push(obs);
-
-            // Золота крапля нектару всередині вузького вікна з ризиком
-            beeState.nectars.push({
-                x: obs.x + obs.w / 2,
-                y: obs.baseCenter,
-                parentObs: obs,
-                collected: false
-            });
-
-            // На вищих рівнях — червоні/фіолетові небезпечні шипи / оси-перешкоди
-            if (beeState.level >= 2 && Math.random() < Math.min(0.75, 0.25 + beeState.level * 0.07)) {
-                const isWasp = beeState.level >= 4 && Math.random() < 0.55;
-                beeState.hazards.push({
-                    kind: isWasp ? 'wasp' : 'spike',
-                    x: canvas.width + 135,
-                    y: 28 + Math.random() * (canvas.height - 56),
-                    vx: -(speed + 0.8),
-                    vy: (Math.random() > 0.5 ? 1 : -1) * (1.2 + Math.min(2.6, beeState.level * 0.25)),
-                    radius: isWasp ? 10 : 9,
-                    phase: Math.random() * Math.PI * 2
-                });
-            }
-        }
-
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        // Фон арени та смуги рівнів
-        const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-        bgGrad.addColorStop(0, beeState.level >= 4 ? '#1e1035' : '#132033');
-        bgGrad.addColorStop(1, '#0b101b');
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        // Верхня і нижня небезпечні межі
-        ctx.fillStyle = '#ff4757';
-        ctx.fillRect(0, 0, canvas.width, 3);
-        ctx.fillRect(0, canvas.height - 3, canvas.width, 3);
-
-        // Оновлення та малювання вертикальних шипастих преград
-        for (let i = beeState.obstacles.length - 1; i >= 0; i--) {
-            const ob = beeState.obstacles[i];
-            ob.x -= speed;
-            if (ob.moveAmp > 0) {
-                ob.phase += ob.moveSpeed;
-                const rawY = ob.baseCenter + Math.sin(ob.phase) * ob.moveAmp;
-                const clampMin = 24 + ob.gap / 2;
-                const clampMax = canvas.height - 24 - ob.gap / 2;
-                ob.centerY = Math.max(clampMin, Math.min(clampMax, rawY));
-            }
-
-            const topEdge = ob.centerY - ob.gap / 2;
-            const bottomEdge = ob.centerY + ob.gap / 2;
-
-            drawSpikedWall(ctx, ob.x, ob.w, 3, topEdge, true);
-            drawSpikedWall(ctx, ob.x, ob.w, bottomEdge, canvas.height - 3, false);
-
-            // Перевірка зіткнення з верхньою або нижньою перешкодою (строгий хітбокс)
-            const hitX = beeState.x + hitboxRadius > ob.x + 2 && beeState.x - hitboxRadius < ob.x + ob.w - 2;
-            const hitTop = beeState.y - hitboxRadius < topEdge + 6;
-            const hitBottom = beeState.y + hitboxRadius > bottomEdge - 6;
-
-            if (hitX && (hitTop || hitBottom)) {
-                beeState.running = false;
-                showMessage(`💥 Шипи зачепили бджілку! Нектар: ${beeState.score} | Рекорд: ${beeState.bestScore}`);
-                return;
-            }
-
-            // Проходження коридору
-            if (!ob.passed && ob.x + ob.w < beeState.x) {
-                ob.passed = true;
-                beeState.score += 1;
-                beeState.streak += 1;
-                if (beeState.score > beeState.bestScore) {
-                    beeState.bestScore = beeState.score;
-                    saveBeeBestScore(beeState.bestScore);
-                }
-                updateBeeHud();
-            }
-
-            if (ob.x + ob.w < -30) {
-                beeState.obstacles.splice(i, 1);
-            }
-        }
-
-        // Золоті краплі нектару всередині вікон
-        for (let j = beeState.nectars.length - 1; j >= 0; j--) {
-            const n = beeState.nectars[j];
-            if (n.parentObs) {
-                n.x = n.parentObs.x + n.parentObs.w / 2;
-                n.y = n.parentObs.centerY;
-            } else {
-                n.x -= speed;
-            }
-
-            if (!n.collected) {
-                ctx.save();
-                ctx.fillStyle = '#ffd166';
-                ctx.shadowColor = '#f39c12';
-                ctx.shadowBlur = 10;
-                ctx.beginPath();
-                ctx.moveTo(n.x, n.y - 8);
-                ctx.quadraticCurveTo(n.x + 7, n.y + 1, n.x, n.y + 7);
-                ctx.quadraticCurveTo(n.x - 7, n.y + 1, n.x, n.y - 8);
-                ctx.fill();
-                ctx.restore();
-
-                const distNectar = Math.hypot(beeState.x - n.x, beeState.y - n.y);
-                if (distNectar < hitboxRadius + 6) {
-                    n.collected = true;
-                    // Ризикована крапля нектару дає бонус +2 очки і підсилює серію
-                    beeState.score += 2;
-                    beeState.streak += 1;
-                    if (beeState.score > beeState.bestScore) {
-                        beeState.bestScore = beeState.score;
-                        saveBeeBestScore(beeState.bestScore);
-                    }
-                    updateBeeHud();
-                }
-            }
-
-            if (n.x < -25 || n.collected) {
-                beeState.nectars.splice(j, 1);
-            }
-        }
-
-        // Небезпечні червоні/фіолетові шипи та оси-перешкоди на вищих рівнях
-        for (let k = beeState.hazards.length - 1; k >= 0; k--) {
-            const hz = beeState.hazards[k];
-            hz.x += hz.vx;
-            hz.phase += 0.12;
-            hz.y += hz.vy + Math.sin(hz.phase) * 0.65;
-
-            if (hz.y < 16) {
-                hz.y = 16;
-                hz.vy = Math.abs(hz.vy);
-            } else if (hz.y > canvas.height - 16) {
-                hz.y = canvas.height - 16;
-                hz.vy = -Math.abs(hz.vy);
-            }
-
-            if (hz.kind === 'wasp') {
-                // Фіолетова/червона оса-перешкода
-                ctx.fillStyle = '#9b59b6';
-                ctx.beginPath();
-                ctx.ellipse(hz.x, hz.y, 11, 8, 0, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = '#ff4757';
-                ctx.fillRect(hz.x - 3, hz.y - 7, 3, 14);
-                ctx.fillRect(hz.x + 3, hz.y - 7, 3, 14);
-            } else {
-                // Червоний/фіолетовий шип-міна
-                ctx.fillStyle = '#e84393';
-                ctx.beginPath();
-                for (let p = 0; p < 8; p++) {
-                    const ang = (p * Math.PI) / 4;
-                    const rad = p % 2 === 0 ? 11 : 5;
-                    const px = hz.x + Math.cos(ang) * rad;
-                    const py = hz.y + Math.sin(ang) * rad;
-                    if (p === 0) ctx.moveTo(px, py);
-                    else ctx.lineTo(px, py);
-                }
-                ctx.closePath();
-                ctx.fill();
-            }
-
-            const distHazard = Math.hypot(beeState.x - hz.x, beeState.y - hz.y);
-            if (distHazard < hitboxRadius + hz.radius - 2.5) {
-                beeState.running = false;
-                showMessage(`🐝 Небезпека на рівні ${beeState.level} зупинила бджілку! Нектар: ${beeState.score} | Серія: ${beeState.streak}`);
-                return;
-            }
-
-            if (hz.x < -30) {
-                beeState.hazards.splice(k, 1);
-            }
-        }
-
-        // Анімовані крилышки та тіло бджілки Ultima Bee
-        const wingAngle = Math.sin(beeState.wingPhase) * 0.65;
-        ctx.save();
-        ctx.translate(beeState.x, beeState.y);
-        const tilt = Math.max(-0.45, Math.min(0.65, beeState.vy * 0.06));
-        ctx.rotate(tilt);
-
-        // Крильця
-        ctx.save();
-        ctx.translate(-1, -8);
-        ctx.rotate(wingAngle);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-        ctx.beginPath();
-        ctx.ellipse(0, -4, 8, 4, -0.3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        // Тільце бджілки
-        ctx.fillStyle = '#f1c40f';
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 14, 11, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Смужки
-        ctx.fillStyle = '#2d3436';
-        ctx.fillRect(-5, -9, 3.5, 18);
-        ctx.fillRect(2, -9, 3.5, 18);
-
-        // Око
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(8, -3, 3.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#111111';
-        ctx.beginPath();
-        ctx.arc(9, -3, 1.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.restore();
-
-        beeAnimId = requestAnimationFrame(loopBeeGame);
-    }
-
-    // Завантаження фото профілю
     function handleImageUpload(event) {
         const file = event.target.files[0];
         if (!file || !currentUser || !db.students[currentUser]) return;
@@ -3361,7 +3218,6 @@
         reader.readAsDataURL(file);
     }
 
-    // Побудова рейтингу учнів
     function renderLeaderboard() {
         const list = document.getElementById('leaderboardList');
         const entries = Object.entries(db.students || {})
@@ -3446,44 +3302,36 @@
 
         const ownedStd = (student.ownedBorders || []).filter(id => !id.startsWith('custom_'));
         const ownedEl = document.getElementById('previewOwnedFrames');
-        if (ownedStd.length === 0) {
-            ownedEl.innerHTML = `<span style="font-size:12px; color:var(--text-muted);">Немає куплених рамок</span>`;
-        } else {
-            ownedEl.innerHTML = ownedStd.map(id => {
+        ownedEl.innerHTML = ownedStd.length === 0
+            ? `<span style="font-size:12px; color:var(--text-muted);">Немає куплених рамок</span>`
+            : ownedStd.map(id => {
                 const cfg = getFrameConfig(student, id);
                 return cfg ? `<span class="badge-chip">${escapeHtml(cfg.name)}</span>` : '';
             }).join('');
-        }
 
         const createdEl = document.getElementById('previewCreatedFrames');
-        if (!student.customFrames || student.customFrames.length === 0) {
-            createdEl.innerHTML = `<span style="font-size:12px; color:var(--text-muted);">Немає створених рамок</span>`;
-        } else {
-            createdEl.innerHTML = student.customFrames.map(cf => `
+        createdEl.innerHTML = (!student.customFrames || student.customFrames.length === 0)
+            ? `<span style="font-size:12px; color:var(--text-muted);">Немає створених рамок</span>`
+            : student.customFrames.map(cf => `
                 <span class="badge-chip" style="border-color:${cf.color};">
                     🎨 ${escapeHtml(cf.name)} ${cf.hat && cf.hat !== 'none' ? cf.hat : ''} ${cf.wings && cf.wings !== 'none' ? cf.wings : ''}
                 </span>
             `).join('');
-        }
 
         const achs = computeStudentAchievements(studentName).filter(a => a.unlocked);
         const achEl = document.getElementById('previewAchievements');
-        if (achs.length === 0) {
-            achEl.innerHTML = `<span style="font-size:12px; color:var(--text-muted);">Поки немає відкритих досягнень</span>`;
-        } else {
-            achEl.innerHTML = achs.map(a => `<span class="badge-chip">${a.icon} ${escapeHtml(a.title)}</span>`).join('');
-        }
+        achEl.innerHTML = achs.length === 0
+            ? `<span style="font-size:12px; color:var(--text-muted);">Поки немає відкритих досягнень</span>`
+            : achs.map(a => `<span class="badge-chip">${a.icon} ${escapeHtml(a.title)}</span>`).join('');
 
         const giftsEl = document.getElementById('previewGiftsList');
-        if (!student.gifts || student.gifts.length === 0) {
-            giftsEl.innerHTML = `<span style="font-size:12px; color:var(--text-muted);">Подарунків поки немає</span>`;
-        } else {
-            giftsEl.innerHTML = student.gifts.slice().reverse().map(g => `
+        giftsEl.innerHTML = (!student.gifts || student.gifts.length === 0)
+            ? `<span style="font-size:12px; color:var(--text-muted);">Подарунків поки немає</span>`
+            : student.gifts.slice().reverse().map(g => `
                 <div style="font-size:13px; padding:4px 0; border-bottom:1px solid var(--border-color);">
                     ${g.icon} <b>${escapeHtml(g.name)}</b> від <b>${escapeHtml(g.from)}</b> ${g.bonusStars ? `(+${g.bonusStars} ⭐)` : ''}
                 </div>
             `).join('');
-        }
 
         document.getElementById('avatarPreviewOverlay').classList.remove('hidden');
     }
@@ -3492,7 +3340,6 @@
         document.getElementById('avatarPreviewOverlay').classList.add('hidden');
     }
 
-    // Домашка, тести та чат учня
     async function submitDone() {
         await loadFromCloud();
         if (db.currentTask === DEFAULT_TASK_TEXT) {
@@ -3621,7 +3468,6 @@
         chatBox.scrollTop = chatBox.scrollHeight;
     }
 
-    // Кабінет вчителя
     function toggleTeacherSection(sectionKey) {
         teacherSectionsOpen[sectionKey] = !teacherSectionsOpen[sectionKey];
         applyTeacherSectionsState();
@@ -3763,12 +3609,7 @@
                         const isCorrect = (typeof found === 'object' && typeof found.isCorrect === 'boolean')
                             ? found.isCorrect
                             : true;
-                        studentResults.push({
-                            name: sName,
-                            chosenTxt,
-                            earned,
-                            isCorrect
-                        });
+                        studentResults.push({ name: sName, chosenTxt, earned, isCorrect });
                     }
                 });
 
@@ -3864,18 +3705,9 @@
         normalizeStudent(st);
 
         const bonusToAdd = withBonus ? (gift.bonusStars || 0) : 0;
-        if (bonusToAdd > 0) {
-            st.stars += bonusToAdd;
-        }
+        if (bonusToAdd > 0) st.stars += bonusToAdd;
 
-        st.gifts.push({
-            icon: gift.icon,
-            name: gift.name,
-            from: "Вчитель",
-            bonusStars: bonusToAdd,
-            note: note
-        });
-
+        st.gifts.push({ icon: gift.icon, name: gift.name, from: "Вчитель", bonusStars: bonusToAdd, note });
         await saveToCloud();
         document.getElementById('teacherGiftNoteInput').value = '';
         document.getElementById('teacherGiftBonusStarsCheckbox').checked = false;
@@ -3888,12 +3720,8 @@
         const amount = parseInt(document.getElementById('teacherLessonStarsInput').value, 10);
         const reason = document.getElementById('teacherLessonReasonInput').value.trim();
 
-        if (!studentName) {
-            showMessage("Оберіть учня!");
-            return;
-        }
-        if (isNaN(amount) || amount <= 0) {
-            showMessage("Введіть коректну кількість зірочок!");
+        if (!studentName || isNaN(amount) || amount <= 0) {
+            showMessage("Оберіть учня та введіть коректну кількість зірочок!");
             return;
         }
 
@@ -3952,26 +3780,15 @@
         const rawCorrect = parseInt(document.getElementById('testCorrectIdx').value, 10) || 0;
         const reward = Math.max(0, parseInt(document.getElementById('testRewardStars').value, 10) || 0);
 
-        if (!question) {
-            showMessage("Введіть питання тесту!");
-            return;
-        }
-        if (cleanedOptions.length < 2) {
-            showMessage("Заповніть щонайменше 2 варіанти відповіді!");
+        if (!question || cleanedOptions.length < 2) {
+            showMessage("Введіть питання та щонайменше 2 варіанти відповіді!");
             return;
         }
 
         const correctIndex = Math.min(rawCorrect, cleanedOptions.length - 1);
-
         await loadFromCloud();
         if (!Array.isArray(db.tests)) db.tests = [];
-        db.tests.push({
-            id: 'test_' + Date.now(),
-            question,
-            options: cleanedOptions,
-            correctIndex,
-            reward
-        });
+        db.tests.push({ id: 'test_' + Date.now(), question, options: cleanedOptions, correctIndex, reward });
         await saveToCloud();
 
         document.getElementById('testQuestionInput').value = '';
@@ -4045,18 +3862,14 @@
         if (!el) return;
         const isHidden = el.innerText === "••••••••";
         el.innerText = isHidden ? (realPass || "(не задано)") : "••••••••";
-        if (btn) {
-            btn.innerText = isHidden ? "🙈 Сховати пароль" : "👁️ Показати пароль";
-        }
+        if (btn) btn.innerText = isHidden ? "🙈 Сховати пароль" : "👁️ Показати пароль";
     }
 
     async function deleteStudentAccount(studentName) {
         const confirmed = await showConfirm(`Видалити акаунт учня "${studentName}"?`);
         if (!confirmed) return;
         await loadFromCloud();
-        if (db.students && db.students[studentName]) {
-            delete db.students[studentName];
-        }
+        if (db.students && db.students[studentName]) delete db.students[studentName];
         db.submissions = (db.submissions || []).filter(s => s.student !== studentName);
         if (Array.isArray(db.lessonStarLogs)) {
             db.lessonStarLogs = db.lessonStarLogs.filter(log => log.student !== studentName);
@@ -4100,7 +3913,6 @@
         renderTeacherPanel();
     }
 
-    // Пасхалки та керування з клавіатури для ігор
     let eggClicks = 0;
     let eggTimer = null;
     function triggerEasterEgg() {
@@ -4147,10 +3959,9 @@
 
     let typedBuffer = "";
     document.addEventListener("keydown", (e) => {
-        ultimaState.keys[e.code] = true;
-        if ((e.code === "Space" || e.code === "ArrowUp") && dashState.running) {
+        if ((e.code === "Space" || e.code === "ArrowUp") && parkourState.running && parkourMode === 'play') {
             e.preventDefault();
-            jumpDashPlayer();
+            jumpParkourPlayer();
         }
 
         if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
@@ -4164,10 +3975,6 @@
                 grantSecret100Stars();
             }
         }
-    });
-
-    document.addEventListener("keyup", (e) => {
-        ultimaState.keys[e.code] = false;
     });
 
     function escapeHtml(str) {
